@@ -1,0 +1,25 @@
+{
+  "_descripcion": "Tipos de acorde como lista de intervalos. 'familia' decide el color del acorde (mayor, menor, aumentado, disminuido, dominante), igual que en los mapas de Brian Callipari. Para añadir un acorde nuevo basta con añadir una línea aquí.",
+  "_fuente": "Teoría básica de acordes. Familias y colores según la leyenda de 'Tensiones Ilustradas' (B. Callipari). Pendiente de contrastar con el libro de 1600 acordes.",
+  "tipos": [
+    { "id": "mayor",      "simbolo": "",      "nombre": "Mayor",                 "intervalos": ["R","3","5"],        "familia": "mayor" },
+    { "id": "menor",      "simbolo": "m",     "nombre": "Menor",                 "intervalos": ["R","b3","5"],       "familia": "menor" },
+    { "id": "disminuido", "simbolo": "°",     "nombre": "Disminuido",            "intervalos": ["R","b3","b5"],      "familia": "disminuido" },
+    { "id": "aumentado",  "simbolo": "+",     "nombre": "Aumentado",             "intervalos": ["R","3","#5"],       "familia": "aumentado" },
+    { "id": "sus2",       "simbolo": "sus2",  "nombre": "Suspendido de 2ª",      "intervalos": ["R","2","5"],        "familia": "mayor" },
+    { "id": "sus4",       "simbolo": "sus4",  "nombre": "Suspendido de 4ª",      "intervalos": ["R","4","5"],        "familia": "mayor" },
+    { "id": "maj7",       "simbolo": "maj7",  "nombre": "Séptima mayor",         "intervalos": ["R","3","5","7"],    "familia": "mayor" },
+    { "id": "7",          "simbolo": "7",     "nombre": "Dominante (séptima)",   "intervalos": ["R","3","5","b7"],   "familia": "dominante" },
+    { "id": "m7",         "simbolo": "m7",    "nombre": "Menor séptima",         "intervalos": ["R","b3","5","b7"],  "familia": "menor" },
+    { "id": "mMaj7",      "simbolo": "m(maj7)","nombre": "Menor con 7ª mayor",   "intervalos": ["R","b3","5","7"],   "familia": "menor" },
+    { "id": "m7b5",       "simbolo": "m7b5",  "nombre": "Semidisminuido",        "intervalos": ["R","b3","b5","b7"], "familia": "disminuido" },
+    { "id": "dim7",       "simbolo": "°7",    "nombre": "Disminuido séptima",    "intervalos": ["R","b3","b5","bb7"],"familia": "disminuido" },
+    { "id": "maj7#5",     "simbolo": "maj7#5","nombre": "Aumentado con 7ª mayor","intervalos": ["R","3","#5","7"],   "familia": "aumentado" },
+    { "id": "6",          "simbolo": "6",     "nombre": "Sexta",                 "intervalos": ["R","3","5","6"],    "familia": "mayor" },
+    { "id": "m6",         "simbolo": "m6",    "nombre": "Menor sexta",           "intervalos": ["R","b3","5","6"],   "familia": "menor" },
+    { "id": "add9",       "simbolo": "add9",  "nombre": "Mayor con novena",      "intervalos": ["R","3","5","9"],    "familia": "mayor" },
+    { "id": "maj9",       "simbolo": "maj9",  "nombre": "Novena mayor",          "intervalos": ["R","3","5","7","9"],"familia": "mayor" },
+    { "id": "9",          "simbolo": "9",     "nombre": "Novena dominante",      "intervalos": ["R","3","5","b7","9"],"familia": "dominante" },
+    { "id": "m9",         "simbolo": "m9",    "nombre": "Menor novena",          "intervalos": ["R","b3","5","b7","9"],"familia": "menor" }
+  ]
+}

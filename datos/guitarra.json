@@ -1,0 +1,14 @@
+{
+  "_descripcion": "Afinación y mástil. La cuerda 1 es la más aguda (mi agudo), como en las tablaturas.",
+  "afinacion_estandar": [
+    { "cuerda": 1, "nota": "E", "octava": 4 },
+    { "cuerda": 2, "nota": "B", "octava": 3 },
+    { "cuerda": 3, "nota": "G", "octava": 3 },
+    { "cuerda": 4, "nota": "D", "octava": 3 },
+    { "cuerda": 5, "nota": "A", "octava": 2 },
+    { "cuerda": 6, "nota": "E", "octava": 2 }
+  ],
+  "trastes": 22,
+  "marcas": [3, 5, 7, 9, 12, 15, 17, 19, 21],
+  "marcas_dobles": [12]
+}

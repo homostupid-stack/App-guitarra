@@ -1,0 +1,21 @@
+{
+  "_descripcion": "Las 7 letras naturales y su posición en semitonos desde C. Las alteraciones (#, b) se calculan; no se guardan las 12 notas a mano.",
+  "_fuente": "Teoría básica (sistema temperado de 12 semitonos). Notación inglesa, como en los libros de Brian Callipari.",
+  "letras": [
+    { "letra": "C", "semitono": 0,  "nombre": "Do" },
+    { "letra": "D", "semitono": 2,  "nombre": "Re" },
+    { "letra": "E", "semitono": 4,  "nombre": "Mi" },
+    { "letra": "F", "semitono": 5,  "nombre": "Fa" },
+    { "letra": "G", "semitono": 7,  "nombre": "Sol" },
+    { "letra": "A", "semitono": 9,  "nombre": "La" },
+    { "letra": "B", "semitono": 11, "nombre": "Si" }
+  ],
+  "alteraciones": [
+    { "simbolo": "bb", "valor": -2 },
+    { "simbolo": "b",  "valor": -1 },
+    { "simbolo": "",   "valor": 0 },
+    { "simbolo": "#",  "valor": 1 },
+    { "simbolo": "##", "valor": 2 }
+  ],
+  "tonicas_habituales": ["C", "C#", "Db", "D", "Eb", "E", "F", "F#", "Gb", "G", "Ab", "A", "Bb", "B"]
+}

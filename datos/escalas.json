@@ -1,0 +1,20 @@
+{
+  "_descripcion": "Escalas y modos como lista de intervalos. 'familia' agrupa los modos que salen de la misma escala madre (como en 'Modos Ilustrados').",
+  "_fuente": "Teoría básica de escalas y modos. Nombres de los modos menos comunes (lidio b7, mixolidio b13, frigio mayor) según 'Modos Ilustrados' (B. Callipari).",
+  "escalas": [
+    { "id": "jonico",       "nombre": "Mayor (jónico)",       "intervalos": ["R","2","3","4","5","6","7"],    "familia": "mayor",           "modo": 1 },
+    { "id": "dorico",       "nombre": "Dórico",               "intervalos": ["R","2","b3","4","5","6","b7"],  "familia": "mayor",           "modo": 2 },
+    { "id": "frigio",       "nombre": "Frigio",               "intervalos": ["R","b2","b3","4","5","b6","b7"],"familia": "mayor",           "modo": 3 },
+    { "id": "lidio",        "nombre": "Lidio",                "intervalos": ["R","2","3","#4","5","6","7"],   "familia": "mayor",           "modo": 4 },
+    { "id": "mixolidio",    "nombre": "Mixolidio",            "intervalos": ["R","2","3","4","5","6","b7"],   "familia": "mayor",           "modo": 5 },
+    { "id": "eolico",       "nombre": "Menor natural (eólico)","intervalos": ["R","2","b3","4","5","b6","b7"],"familia": "mayor",           "modo": 6 },
+    { "id": "locrio",       "nombre": "Locrio",               "intervalos": ["R","b2","b3","4","b5","b6","b7"],"familia": "mayor",          "modo": 7 },
+    { "id": "menor_armonica","nombre": "Menor armónica",      "intervalos": ["R","2","b3","4","5","b6","7"],  "familia": "menor_armonica",  "modo": 1 },
+    { "id": "frigio_mayor", "nombre": "Frigio mayor",         "intervalos": ["R","b2","3","4","5","b6","b7"], "familia": "menor_armonica",  "modo": 5 },
+    { "id": "menor_melodica","nombre": "Menor melódica",      "intervalos": ["R","2","b3","4","5","6","7"],   "familia": "menor_melodica",  "modo": 1 },
+    { "id": "lidio_b7",     "nombre": "Lidio b7",             "intervalos": ["R","2","3","#4","5","6","b7"],  "familia": "menor_melodica",  "modo": 4 },
+    { "id": "mixolidio_b13","nombre": "Mixolidio b13",        "intervalos": ["R","2","3","4","5","b6","b7"],  "familia": "menor_melodica",  "modo": 5 },
+    { "id": "penta_mayor",  "nombre": "Pentatónica mayor",    "intervalos": ["R","2","3","5","6"],            "familia": "pentatonica",     "modo": 1 },
+    { "id": "penta_menor",  "nombre": "Pentatónica menor",    "intervalos": ["R","b3","4","5","b7"],          "familia": "pentatonica",     "modo": 2 }
+  ]
+}

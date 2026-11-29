@@ -1,0 +1,23 @@
+{
+  "_descripcion": "Única fuente de colores de toda la app. Ninguna pantalla debe escribir un color a mano: siempre se consulta aquí.",
+  "_fuente": "Colores medidos en los PDF de Brian Callipari (Armonía, Modos y Tensiones Ilustradas) y en su herramienta de inversiones. Los de 'otra', 'septima' y 'tension' por intervalo están pendientes de confirmar con sus libros.",
+  "fondo": "#191919",
+  "superficie": "#222222",
+  "texto": "#F2F2F2",
+  "texto_suave": "#BDBDBD",
+  "por_familia_de_acorde": {
+    "mayor":      { "color": "#E86898", "texto": "#191919", "nombre": "Mayores" },
+    "menor":      { "color": "#58C0E8", "texto": "#191919", "nombre": "Menores" },
+    "aumentado":  { "color": "#78B858", "texto": "#191919", "nombre": "Aumentados" },
+    "disminuido": { "color": "#8064A4", "texto": "#F2F2F2", "nombre": "Disminuidos" },
+    "dominante":  { "color": "#F8C068", "texto": "#191919", "nombre": "Dominantes" }
+  },
+  "por_funcion_de_intervalo": {
+    "tonica":  { "color": "#E86898", "texto": "#191919", "nombre": "Tónica" },
+    "tercera": { "color": "#F8C068", "texto": "#191919", "nombre": "Tercera" },
+    "quinta":  { "color": "#58C0E8", "texto": "#191919", "nombre": "Quinta" },
+    "septima": { "color": "#F2F2F2", "texto": "#191919", "nombre": "Séptima" },
+    "tension": { "color": "#F2F2F2", "texto": "#191919", "nombre": "Tensión" },
+    "otra":    { "color": "#9A9A9A", "texto": "#191919", "nombre": "Otra nota de la escala" }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "_descripcion": "Cada intervalo se define por su grado (para nombrar bien la nota: Gb mayor lleva Cb, no B) y sus semitonos. 'funcion' decide el color en el mástil (ver colores.json).",
+  "_fuente": "Teoría básica de intervalos.",
+  "intervalos": [
+    { "id": "R",  "grado": 1,  "semitonos": 0,  "nombre": "Tónica",          "funcion": "tonica" },
+    { "id": "b2", "grado": 2,  "semitonos": 1,  "nombre": "Segunda menor",   "funcion": "otra" },
+    { "id": "2",  "grado": 2,  "semitonos": 2,  "nombre": "Segunda mayor",   "funcion": "otra" },
+    { "id": "#2", "grado": 2,  "semitonos": 3,  "nombre": "Segunda aumentada","funcion": "otra" },
+    { "id": "b3", "grado": 3,  "semitonos": 3,  "nombre": "Tercera menor",   "funcion": "tercera" },
+    { "id": "3",  "grado": 3,  "semitonos": 4,  "nombre": "Tercera mayor",   "funcion": "tercera" },
+    { "id": "4",  "grado": 4,  "semitonos": 5,  "nombre": "Cuarta justa",    "funcion": "otra" },
+    { "id": "#4", "grado": 4,  "semitonos": 6,  "nombre": "Cuarta aumentada","funcion": "otra" },
+    { "id": "b5", "grado": 5,  "semitonos": 6,  "nombre": "Quinta disminuida","funcion": "quinta" },
+    { "id": "5",  "grado": 5,  "semitonos": 7,  "nombre": "Quinta justa",    "funcion": "quinta" },
+    { "id": "#5", "grado": 5,  "semitonos": 8,  "nombre": "Quinta aumentada","funcion": "quinta" },
+    { "id": "b6", "grado": 6,  "semitonos": 8,  "nombre": "Sexta menor",     "funcion": "otra" },
+    { "id": "6",  "grado": 6,  "semitonos": 9,  "nombre": "Sexta mayor",     "funcion": "otra" },
+    { "id": "bb7","grado": 7,  "semitonos": 9,  "nombre": "Séptima disminuida","funcion": "septima" },
+    { "id": "b7", "grado": 7,  "semitonos": 10, "nombre": "Séptima menor",   "funcion": "septima" },
+    { "id": "7",  "grado": 7,  "semitonos": 11, "nombre": "Séptima mayor",   "funcion": "septima" },
+    { "id": "b9", "grado": 9,  "semitonos": 13, "nombre": "Novena menor",    "funcion": "tension" },
+    { "id": "9",  "grado": 9,  "semitonos": 14, "nombre": "Novena",          "funcion": "tension" },
+    { "id": "#9", "grado": 9,  "semitonos": 15, "nombre": "Novena aumentada","funcion": "tension" },
+    { "id": "11", "grado": 11, "semitonos": 17, "nombre": "Oncena",          "funcion": "tension" },
+    { "id": "#11","grado": 11, "semitonos": 18, "nombre": "Oncena aumentada","funcion": "tension" },
+    { "id": "b13","grado": 13, "semitonos": 20, "nombre": "Trecena menor",   "funcion": "tension" },
+    { "id": "13", "grado": 13, "semitonos": 21, "nombre": "Trecena",         "funcion": "tension" }
+  ]
+}

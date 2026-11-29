@@ -1,0 +1,11 @@
+{
+  "name": "app-guitarra",
+  "version": "0.1.0",
+  "private": true,
+  "description": "App personal para aprender guitarra y teoría musical en castellano.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test pruebas/*.test.js",
+    "empaquetar": "node scripts/empaquetar.js"
+  }
+}

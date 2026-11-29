@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mástil y armonía · prueba técnica</title>
+<style>
+/* Los colores NO se escriben aquí: los pone app-prueba.js leyendo datos/colores.json
+   (variables --fondo, --superficie, --texto, --texto-suave, --mayor, --menor...). */
+:root {
+  --esp-1: 8px; --esp-2: 16px; --esp-3: 24px; --esp-4: 32px;
+  --radio: 14px; --radio-grande: 20px;
+  --linea: #333;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo, #191919); color: var(--texto, #F2F2F2); }
+main { max-width: 1280px; margin: 0 auto; padding: var(--esp-3) var(--esp-4) var(--esp-4); display: flex; flex-direction: column; gap: var(--esp-3); }
+h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.4px; }
+h2 { margin: 0 0 var(--esp-2); font-size: 15px; font-weight: 600; letter-spacing: 1.1px; text-transform: uppercase; color: var(--texto-suave); }
+.subtitulo { margin: 4px 0 0; color: var(--texto-suave); font-size: 15px; }
+.panel { background: var(--superficie); border: 1px solid #2e2e2e; border-radius: var(--radio-grande); padding: var(--esp-3); }
+.fila { display: flex; flex-wrap: wrap; gap: var(--esp-1); align-items: center; }
+.controles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-3); }
+.chip {
+  min-height: 48px; min-width: 48px; padding: 0 16px; border-radius: 12px;
+  border: 1px solid #3a3a3a; background: #1f1f1f; color: var(--texto);
+  font-size: 16px; font-weight: 500; font-family: inherit; cursor: pointer;
+  transition: background .12s, border-color .12s, transform .08s;
+}
+.chip:hover { border-color: #5a5a5a; }
+.chip:active { transform: scale(.97); }
+.chip:focus-visible { outline: 3px solid var(--dominante); outline-offset: 2px; }
+.chip[aria-pressed="true"] { background: var(--texto); color: var(--fondo); border-color: var(--texto); font-weight: 600; }
+.chip:disabled { opacity: .4; cursor: not-allowed; }
+.capa { display: inline-flex; align-items: center; gap: 8px; }
+.capa .punto { width: 16px; height: 16px; border-radius: 50%; display: inline-block; }
+.capa[aria-pressed="false"] { background: transparent; color: var(--texto-suave); border-style: dashed; }
+.capa[aria-pressed="false"] .punto { opacity: .35; }
+.capa[aria-pressed="true"] { background: #2a2a2a; color: var(--texto); border-color: #555; }
+.mastil-caja { overflow-x: auto; border-radius: var(--radio); }
+.mastil-caja svg { display: block; min-width: 900px; width: 100%; height: auto; }
+.resumen { display: flex; flex-wrap: wrap; gap: var(--esp-2); align-items: baseline; margin-bottom: var(--esp-2); }
+.resumen .nombre { font-size: 34px; font-weight: 700; }
+.resumen .notas { font-size: 18px; color: var(--texto-suave); }
+.resumen .notas b { color: var(--texto); font-weight: 600; }
+.armonia { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--esp-2); }
+.grado { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: none; color: var(--texto); cursor: pointer; padding: 6px; border-radius: 16px; font-family: inherit; }
+.grado:focus-visible { outline: 3px solid var(--dominante); outline-offset: 2px; }
+.grado .circulo { width: 76px; height: 76px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; border: 3px solid transparent; transition: transform .12s; }
+.grado:hover .circulo { transform: scale(1.06); }
+.grado[aria-pressed="true"] .circulo { border-color: var(--texto); }
+.grado .romano { font-size: 14px; color: var(--texto-suave); }
+.grado .sus-notas { font-size: 13px; color: var(--texto-suave); }
+.leyenda { display: flex; flex-wrap: wrap; gap: var(--esp-2); font-size: 14px; color: var(--texto-suave); margin-top: var(--esp-2); }
+.leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.leyenda i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+.aviso { padding: var(--esp-2); border-radius: var(--radio); background: #2a1f22; border: 1px solid var(--mayor); }
+.pie { font-size: 13px; color: var(--texto-suave); }
+.esqueleto { display: flex; flex-direction: column; gap: var(--esp-3); }
+.esq { background: #262626; border-radius: var(--radio); animation: brillo 1.2s ease-in-out infinite alternate; }
+.esq-titulo { height: 36px; width: 40%; } .esq-fila { height: 120px; } .esq-mastil { height: 260px; }
+@keyframes brillo { from { opacity: .55; } to { opacity: 1; } }
+@media (max-width: 820px) {
+  main { padding: var(--esp-2); }
+  .controles { grid-template-columns: minmax(0, 1fr); }
+  .armonia { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grado .circulo { width: 60px; height: 60px; font-size: 17px; }
+}
+
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite">
+  <div class="esqueleto" aria-hidden="true">
+    <div class="esq esq-titulo"></div>
+    <div class="esq esq-fila"></div>
+    <div class="esq esq-mastil"></div>
+  </div>
+</main>
+<script>globalThis.DATOS = {"notas":{"_descripcion":"Las 7 letras naturales y su posición en semitonos desde C. Las alteraciones (#, b) se calculan; no se guardan las 12 notas a mano.","_fuente":"Teoría básica (sistema temperado de 12 semitonos). Notación inglesa, como en los libros de Brian Callipari.","letras":[{"letra":"C","semitono":0,"nombre":"Do"},{"letra":"D","semitono":2,"nombre":"Re"},{"letra":"E","semitono":4,"nombre":"Mi"},{"letra":"F","semitono":5,"nombre":"Fa"},{"letra":"G","semitono":7,"nombre":"Sol"},{"letra":"A","semitono":9,"nombre":"La"},{"letra":"B","semitono":11,"nombre":"Si"}],"alteraciones":[{"simbolo":"bb","valor":-2},{"simbolo":"b","valor":-1},{"simbolo":"","valor":0},{"simbolo":"#","valor":1},{"simbolo":"##","valor":2}],"tonicas_habituales":["C","C#","Db","D","Eb","E","F","F#","Gb","G","Ab","A","Bb","B"]},"intervalos":{"_descripcion":"Cada intervalo se define por su grado (para nombrar bien la nota: Gb mayor lleva Cb, no B) y sus semitonos. 'funcion' decide el color en el mástil (ver colores.json).","_fuente":"Teoría básica de intervalos.","intervalos":[{"id":"R","grado":1,"semitonos":0,"nombre":"Tónica","funcion":"tonica"},{"id":"b2","grado":2,"semitonos":1,"nombre":"Segunda menor","funcion":"otra"},{"id":"2","grado":2,"semitonos":2,"nombre":"Segunda mayor","funcion":"otra"},{"id":"#2","grado":2,"semitonos":3,"nombre":"Segunda aumentada","funcion":"otra"},{"id":"b3","grado":3,"semitonos":3,"nombre":"Tercera menor","funcion":"tercera"},{"id":"3","grado":3,"semitonos":4,"nombre":"Tercera mayor","funcion":"tercera"},{"id":"4","grado":4,"semitonos":5,"nombre":"Cuarta justa","funcion":"otra"},{"id":"#4","grado":4,"semitonos":6,"nombre":"Cuarta aumentada","funcion":"otra"},{"id":"b5","grado":5,"semitonos":6,"nombre":"Quinta disminuida","funcion":"quinta"},{"id":"5","grado":5,"semitonos":7,"nombre":"Quinta justa","funcion":"quinta"},{"id":"#5","grado":5,"semitonos":8,"nombre":"Quinta aumentada","funcion":"quinta"},{"id":"b6","grado":6,"semitonos":8,"nombre":"Sexta menor","funcion":"otra"},{"id":"6","grado":6,"semitonos":9,"nombre":"Sexta mayor","funcion":"otra"},{"id":"bb7","grado":7,"semitonos":9,"nombre":"Séptima disminuida","funcion":"septima"},{"id":"b7","grado":7,"semitonos":10,"nombre":"Séptima menor","funcion":"septima"},{"id":"7","grado":7,"semitonos":11,"nombre":"Séptima mayor","funcion":"septima"},{"id":"b9","grado":9,"semitonos":13,"nombre":"Novena menor","funcion":"tension"},{"id":"9","grado":9,"semitonos":14,"nombre":"Novena","funcion":"tension"},{"id":"#9","grado":9,"semitonos":15,"nombre":"Novena aumentada","funcion":"tension"},{"id":"11","grado":11,"semitonos":17,"nombre":"Oncena","funcion":"tension"},{"id":"#11","grado":11,"semitonos":18,"nombre":"Oncena aumentada","funcion":"tension"},{"id":"b13","grado":13,"semitonos":20,"nombre":"Trecena menor","funcion":"tension"},{"id":"13","grado":13,"semitonos":21,"nombre":"Trecena","funcion":"tension"}]},"acordes":{"_descripcion":"Tipos de acorde como lista de intervalos. 'familia' decide el color del acorde (mayor, menor, aumentado, disminuido, dominante), igual que en los mapas de Brian Callipari. Para añadir un acorde nuevo basta con añadir una línea aquí.","_fuente":"Teoría básica de acordes. Familias y colores según la leyenda de 'Tensiones Ilustradas' (B. Callipari). Pendiente de contrastar con el libro de 1600 acordes.","tipos":[{"id":"mayor","simbolo":"","nombre":"Mayor","intervalos":["R","3","5"],"familia":"mayor"},{"id":"menor","simbolo":"m","nombre":"Menor","intervalos":["R","b3","5"],"familia":"menor"},{"id":"disminuido","simbolo":"°","nombre":"Disminuido","intervalos":["R","b3","b5"],"familia":"disminuido"},{"id":"aumentado","simbolo":"+","nombre":"Aumentado","intervalos":["R","3","#5"],"familia":"aumentado"},{"id":"sus2","simbolo":"sus2","nombre":"Suspendido de 2ª","intervalos":["R","2","5"],"familia":"mayor"},{"id":"sus4","simbolo":"sus4","nombre":"Suspendido de 4ª","intervalos":["R","4","5"],"familia":"mayor"},{"id":"maj7","simbolo":"maj7","nombre":"Séptima mayor","intervalos":["R","3","5","7"],"familia":"mayor"},{"id":"7","simbolo":"7","nombre":"Dominante (séptima)","intervalos":["R","3","5","b7"],"familia":"dominante"},{"id":"m7","simbolo":"m7","nombre":"Menor séptima","intervalos":["R","b3","5","b7"],"familia":"menor"},{"id":"mMaj7","simbolo":"m(maj7)","nombre":"Menor con 7ª mayor","intervalos":["R","b3","5","7"],"familia":"menor"},{"id":"m7b5","simbolo":"m7b5","nombre":"Semidisminuido","intervalos":["R","b3","b5","b7"],"familia":"disminuido"},{"id":"dim7","simbolo":"°7","nombre":"Disminuido séptima","intervalos":["R","b3","b5","bb7"],"familia":"disminuido"},{"id":"maj7#5","simbolo":"maj7#5","nombre":"Aumentado con 7ª mayor","intervalos":["R","3","#5","7"],"familia":"aumentado"},{"id":"6","simbolo":"6","nombre":"Sexta","intervalos":["R","3","5","6"],"familia":"mayor"},{"id":"m6","simbolo":"m6","nombre":"Menor sexta","intervalos":["R","b3","5","6"],"familia":"menor"},{"id":"add9","simbolo":"add9","nombre":"Mayor con novena","intervalos":["R","3","5","9"],"familia":"mayor"},{"id":"maj9","simbolo":"maj9","nombre":"Novena mayor","intervalos":["R","3","5","7","9"],"familia":"mayor"},{"id":"9","simbolo":"9","nombre":"Novena dominante","intervalos":["R","3","5","b7","9"],"familia":"dominante"},{"id":"m9","simbolo":"m9","nombre":"Menor novena","intervalos":["R","b3","5","b7","9"],"familia":"menor"}]},"escalas":{"_descripcion":"Escalas y modos como lista de intervalos. 'familia' agrupa los modos que salen de la misma escala madre (como en 'Modos Ilustrados').","_fuente":"Teoría básica de escalas y modos. Nombres de los modos menos comunes (lidio b7, mixolidio b13, frigio mayor) según 'Modos Ilustrados' (B. Callipari).","escalas":[{"id":"jonico","nombre":"Mayor (jónico)","intervalos":["R","2","3","4","5","6","7"],"familia":"mayor","modo":1},{"id":"dorico","nombre":"Dórico","intervalos":["R","2","b3","4","5","6","b7"],"familia":"mayor","modo":2},{"id":"frigio","nombre":"Frigio","intervalos":["R","b2","b3","4","5","b6","b7"],"familia":"mayor","modo":3},{"id":"lidio","nombre":"Lidio","intervalos":["R","2","3","#4","5","6","7"],"familia":"mayor","modo":4},{"id":"mixolidio","nombre":"Mixolidio","intervalos":["R","2","3","4","5","6","b7"],"familia":"mayor","modo":5},{"id":"eolico","nombre":"Menor natural (eólico)","intervalos":["R","2","b3","4","5","b6","b7"],"familia":"mayor","modo":6},{"id":"locrio","nombre":"Locrio","intervalos":["R","b2","b3","4","b5","b6","b7"],"familia":"mayor","modo":7},{"id":"menor_armonica","nombre":"Menor armónica","intervalos":["R","2","b3","4","5","b6","7"],"familia":"menor_armonica","modo":1},{"id":"frigio_mayor","nombre":"Frigio mayor","intervalos":["R","b2","3","4","5","b6","b7"],"familia":"menor_armonica","modo":5},{"id":"menor_melodica","nombre":"Menor melódica","intervalos":["R","2","b3","4","5","6","7"],"familia":"menor_melodica","modo":1},{"id":"lidio_b7","nombre":"Lidio b7","intervalos":["R","2","3","#4","5","6","b7"],"familia":"menor_melodica","modo":4},{"id":"mixolidio_b13","nombre":"Mixolidio b13","intervalos":["R","2","3","4","5","b6","b7"],"familia":"menor_melodica","modo":5},{"id":"penta_mayor","nombre":"Pentatónica mayor","intervalos":["R","2","3","5","6"],"familia":"pentatonica","modo":1},{"id":"penta_menor","nombre":"Pentatónica menor","intervalos":["R","b3","4","5","b7"],"familia":"pentatonica","modo":2}]},"colores":{"_descripcion":"Única fuente de colores de toda la app. Ninguna pantalla debe escribir un color a mano: siempre se consulta aquí.","_fuente":"Colores medidos en los PDF de Brian Callipari (Armonía, Modos y Tensiones Ilustradas) y en su herramienta de inversiones. Los de 'otra', 'septima' y 'tension' por intervalo están pendientes de confirmar con sus libros.","fondo":"#191919","superficie":"#222222","texto":"#F2F2F2","texto_suave":"#BDBDBD","por_familia_de_acorde":{"mayor":{"color":"#E86898","texto":"#191919","nombre":"Mayores"},"menor":{"color":"#58C0E8","texto":"#191919","nombre":"Menores"},"aumentado":{"color":"#78B858","texto":"#191919","nombre":"Aumentados"},"disminuido":{"color":"#8064A4","texto":"#F2F2F2","nombre":"Disminuidos"},"dominante":{"color":"#F8C068","texto":"#191919","nombre":"Dominantes"}},"por_funcion_de_intervalo":{"tonica":{"color":"#E86898","texto":"#191919","nombre":"Tónica"},"tercera":{"color":"#F8C068","texto":"#191919","nombre":"Tercera"},"quinta":{"color":"#58C0E8","texto":"#191919","nombre":"Quinta"},"septima":{"color":"#F2F2F2","texto":"#191919","nombre":"Séptima"},"tension":{"color":"#F2F2F2","texto":"#191919","nombre":"Tensión"},"otra":{"color":"#9A9A9A","texto":"#191919","nombre":"Otra nota de la escala"}}},"guitarra":{"_descripcion":"Afinación y mástil. La cuerda 1 es la más aguda (mi agudo), como en las tablaturas.","afinacion_estandar":[{"cuerda":1,"nota":"E","octava":4},{"cuerda":2,"nota":"B","octava":3},{"cuerda":3,"nota":"G","octava":3},{"cuerda":4,"nota":"D","octava":3},{"cuerda":5,"nota":"A","octava":2},{"cuerda":6,"nota":"E","octava":2}],"trastes":22,"marcas":[3,5,7,9,12,15,17,19,21],"marcas_dobles":[12]}};</script>
+<script type="module">
+// Motor de teoría musical.
+// No contiene datos: todo lo que sabe lo lee de la carpeta /datos.
+// Cada función responde a una pregunta ("¿qué notas tiene un F°?",
+// "¿qué acordes salen de C lidio?", "¿dónde está cada nota en el mástil?")
+// y devuelve datos, nunca dibujos. Las pantallas dibujan a partir de esto.
+
+function crearTeoria(datos) {
+  const { notas, intervalos, acordes, escalas, colores, guitarra } = datos;
+
+  const letras = notas.letras;
+  const indiceLetra = Object.fromEntries(letras.map((l, i) => [l.letra, i]));
+  const valorAlteracion = Object.fromEntries(notas.alteraciones.map((a) => [a.simbolo, a.valor]));
+  const simboloAlteracion = Object.fromEntries(notas.alteraciones.map((a) => [a.valor, a.simbolo]));
+  const intervaloPorId = Object.fromEntries(intervalos.intervalos.map((i) => [i.id, i]));
+  const acordePorId = Object.fromEntries(acordes.tipos.map((t) => [t.id, t]));
+  const escalaPorId = Object.fromEntries(escalas.escalas.map((e) => [e.id, e]));
+
+  const mod = (n, m) => ((n % m) + m) % m;
+
+  // "Gb" -> { letra: "G", alteracion: -1, clase: 6, nombre: "Gb" }
+  function nota(texto) {
+    const m = /^([A-G])(bb|b|##|#)?$/.exec(String(texto).trim());
+    if (!m) throw new Error(`Nota no válida: "${texto}"`);
+    const letra = m[1];
+    const alteracion = valorAlteracion[m[2] || ''];
+    const clase = mod(letras[indiceLetra[letra]].semitono + alteracion, 12);
+    return { letra, alteracion, clase, nombre: letra + (m[2] || '') };
+  }
+
+  function intervalo(id) {
+    const i = intervaloPorId[id];
+    if (!i) throw new Error(`Intervalo no válido: "${id}"`);
+    return i;
+  }
+
+  // Sube un intervalo desde una nota, respetando el nombre correcto
+  // (desde Gb, una cuarta es Cb y no B).
+  function transponer(tonica, idIntervalo) {
+    const t = nota(tonica);
+    const i = intervalo(idIntervalo);
+    const indice = mod(indiceLetra[t.letra] + (i.grado - 1), 7);
+    const letra = letras[indice].letra;
+    const deseada = mod(t.clase + i.semitonos, 12);
+    let alteracion = mod(deseada - letras[indice].semitono, 12);
+    if (alteracion > 6) alteracion -= 12;
+    const simbolo = simboloAlteracion[alteracion];
+    if (simbolo === undefined) throw new Error(`No se puede nombrar ${idIntervalo} desde ${tonica}`);
+    return letra + simbolo;
+  }
+
+  // Qué intervalo hay entre dos notas (dentro de una octava).
+  function intervaloEntre(desde, hasta) {
+    const a = nota(desde);
+    const b = nota(hasta);
+    const grado = mod(indiceLetra[b.letra] - indiceLetra[a.letra], 7) + 1;
+    const semitonos = mod(b.clase - a.clase, 12);
+    const encontrado = intervalos.intervalos.find(
+      (i) => i.grado <= 7 && i.grado === grado && i.semitonos === semitonos,
+    );
+    return encontrado ? encontrado.id : null;
+  }
+
+  function colorDeFuncion(funcion) {
+    return colores.por_funcion_de_intervalo[funcion];
+  }
+
+  function colorDeFamilia(familia) {
+    return colores.por_familia_de_acorde[familia];
+  }
+
+  function describirNota(tonica, idIntervalo) {
+    const i = intervalo(idIntervalo);
+    return {
+      nota: transponer(tonica, idIntervalo),
+      intervalo: i.id,
+      nombre_intervalo: i.nombre,
+      funcion: i.funcion,
+      color: colorDeFuncion(i.funcion),
+    };
+  }
+
+  function nombreAcorde(tonica, tipo) {
+    return nota(tonica).nombre + tipo.simbolo;
+  }
+
+  // ¿Qué notas tiene un F°?
+  function acorde(tonica, idTipo) {
+    const tipo = acordePorId[idTipo];
+    if (!tipo) throw new Error(`Tipo de acorde no válido: "${idTipo}"`);
+    return {
+      nombre: nombreAcorde(tonica, tipo),
+      tonica: nota(tonica).nombre,
+      tipo: tipo.id,
+      familia: tipo.familia,
+      color: colorDeFamilia(tipo.familia),
+      notas: tipo.intervalos.map((id) => describirNota(tonica, id)),
+    };
+  }
+
+  // ¿Qué notas tiene la escala de Gb mayor?
+  function escala(tonica, idEscala) {
+    const e = escalaPorId[idEscala];
+    if (!e) throw new Error(`Escala no válida: "${idEscala}"`);
+    return {
+      nombre: `${nota(tonica).nombre} ${e.nombre.toLowerCase()}`,
+      tonica: nota(tonica).nombre,
+      escala: e.id,
+      notas: e.intervalos.map((id) => describirNota(tonica, id)),
+    };
+  }
+
+  // A partir de unas notas con tónica, ¿qué acorde es?
+  function identificarAcorde(tonica, notasDelAcorde) {
+    const ids = notasDelAcorde.map((n) => intervaloEntre(tonica, n));
+    const clave = [...ids].sort().join(',');
+    const tipo = acordes.tipos.find((t) => [...t.intervalos].sort().join(',') === clave);
+    if (!tipo) return { nombre: `${nota(tonica).nombre}(?)`, tipo: null, familia: null, intervalos: ids };
+    return {
+      nombre: nombreAcorde(tonica, tipo),
+      tipo: tipo.id,
+      familia: tipo.familia,
+      color: colorDeFamilia(tipo.familia),
+      intervalos: tipo.intervalos,
+    };
+  }
+
+  // ¿Qué acordes salen de C lidio? (tríadas con voces=3, cuatriadas con voces=4)
+  function armonizar(tonica, idEscala, voces = 3) {
+    const e = escala(tonica, idEscala);
+    const n = e.notas.length;
+    if (n !== 7) throw new Error('Solo se pueden armonizar por terceras escalas de 7 notas');
+    return e.notas.map((grado, i) => {
+      const notasAcorde = Array.from({ length: voces }, (_, k) => e.notas[(i + 2 * k) % n].nota);
+      const id = identificarAcorde(grado.nota, notasAcorde);
+      return { grado: i + 1, ...id, tonica: grado.nota, notas: notasAcorde };
+    });
+  }
+
+  // Alteraciones de una tonalidad mayor (D mayor -> F#, C#).
+  function armadura(tonica) {
+    return escala(tonica, 'jonico').notas.map((n) => n.nota).filter((x) => x.length > 1);
+  }
+
+  // ¿Dónde está cada nota en el mástil?
+  // 'notasConIntervalo' es la salida de acorde() o escala().
+  function mastil(notasConIntervalo, opciones = {}) {
+    const afinacion = opciones.afinacion || guitarra.afinacion_estandar;
+    const desde = opciones.desde ?? 0;
+    const hasta = opciones.hasta ?? guitarra.trastes;
+    const porClase = new Map(notasConIntervalo.map((n) => [nota(n.nota).clase, n]));
+    const posiciones = [];
+    for (const c of afinacion) {
+      const base = nota(c.nota).clase;
+      for (let traste = desde; traste <= hasta; traste++) {
+        const n = porClase.get(mod(base + traste, 12));
+        if (n) posiciones.push({ cuerda: c.cuerda, traste, ...n });
+      }
+    }
+    return posiciones;
+  }
+
+  return {
+    nota,
+    transponer,
+    intervaloEntre,
+    acorde,
+    escala,
+    identificarAcorde,
+    armonizar,
+    armadura,
+    mastil,
+    colorDeFamilia,
+    colorDeFuncion,
+    tipos: { acordes: acordes.tipos, escalas: escalas.escalas, intervalos: intervalos.intervalos },
+    colores,
+    guitarra,
+  };
+}
+
+// Pantalla de prueba: mástil interactivo y armonización de escalas.
+// Todo lo que se ve se CALCULA con el motor (teoria.js) a partir de /datos.
+// No hay ninguna imagen: cambiar un dato cambia lo que se dibuja.
+
+
+const ARCHIVOS = ['notas', 'intervalos', 'acordes', 'escalas', 'colores', 'guitarra'];
+
+async function cargarDatos() {
+  if (globalThis.DATOS) return globalThis.DATOS; // versión empaquetada en un solo archivo
+  const partes = await Promise.all(
+    ARCHIVOS.map((n) => fetch(`datos/${n}.json`).then((r) => {
+      if (!r.ok) throw new Error(`No se pudo leer datos/${n}.json`);
+      return r.json();
+    })),
+  );
+  return Object.fromEntries(ARCHIVOS.map((n, i) => [n, partes[i]]));
+}
+
+const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+const FUNCIONES = ['tonica', 'tercera', 'quinta', 'septima', 'tension', 'otra'];
+
+const estado = {
+  modo: 'escala', // 'escala' | 'acorde'
+  tonica: 'C',
+  escala: 'jonico',
+  acorde: 'mayor',
+  voces: 3,
+  etiqueta: 'intervalo', // 'intervalo' | 'nota'
+  capas: Object.fromEntries(FUNCIONES.map((f) => [f, true])),
+  gradoElegido: null,
+};
+
+let t; // motor de teoría
+
+function el(etiqueta, attrs = {}, ...hijos) {
+  const e = document.createElement(etiqueta);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'onclick') e.addEventListener('click', v);
+    else if (k === 'class') e.className = v;
+    else if (k === 'style') e.style.cssText = v;
+    else e.setAttribute(k, v);
+  }
+  for (const h of hijos.flat(Infinity)) if (h != null) e.append(h);
+  return e;
+}
+
+function chip(texto, activo, alPulsar, extra = {}) {
+  return el('button', { class: 'chip', type: 'button', 'aria-pressed': String(activo), onclick: alPulsar, ...extra }, texto);
+}
+
+function aplicarColores(c) {
+  const r = document.documentElement.style;
+  r.setProperty('--fondo', c.fondo);
+  r.setProperty('--superficie', c.superficie);
+  r.setProperty('--texto', c.texto);
+  r.setProperty('--texto-suave', c.texto_suave);
+  for (const [k, v] of Object.entries(c.por_familia_de_acorde)) r.setProperty(`--${k}`, v.color);
+}
+
+function cambiar(cambios) {
+  Object.assign(estado, cambios);
+  pintar();
+}
+
+// ---------- Mástil (SVG calculado) ----------
+function dibujarMastil(notasConIntervalo) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const g = t.guitarra;
+  const trastes = 15;
+  const cuerdas = g.afinacion_estandar.length;
+  const izq = 56, arriba = 34, anchoTraste = 74, sep = 40;
+  const ancho = izq + anchoTraste * trastes + 24;
+  const alto = arriba + sep * (cuerdas - 1) + 46;
+  const s = (tag, a) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) n.setAttribute(k, v); return n; };
+  const svg = s('svg', { viewBox: `0 0 ${ancho} ${alto}`, role: 'img' });
+  const xTraste = (f) => izq + f * anchoTraste;
+  const yCuerda = (c) => arriba + (c - 1) * sep;
+  const xNota = (f) => (f === 0 ? izq - 26 : xTraste(f) - anchoTraste / 2);
+
+  svg.append(s('rect', { x: izq, y: arriba - 12, width: anchoTraste * trastes, height: sep * (cuerdas - 1) + 24, rx: 6, fill: '#1c1c1c' }));
+  for (const m of g.marcas.filter((m) => m <= trastes)) {
+    const x = xTraste(m) - anchoTraste / 2;
+    const yMed = arriba + (sep * (cuerdas - 1)) / 2;
+    if (g.marcas_dobles.includes(m)) {
+      svg.append(s('circle', { cx: x, cy: yMed - sep, r: 6, fill: '#333' }), s('circle', { cx: x, cy: yMed + sep, r: 6, fill: '#333' }));
+    } else svg.append(s('circle', { cx: x, cy: yMed, r: 6, fill: '#333' }));
+    const num = s('text', { x, y: alto - 10, 'text-anchor': 'middle', 'font-size': 14, fill: t.colores.texto_suave });
+    num.textContent = m; svg.append(num);
+  }
+  for (let f = 0; f <= trastes; f++) {
+    svg.append(s('line', { x1: xTraste(f), x2: xTraste(f), y1: arriba - 12, y2: yCuerda(cuerdas) + 12, stroke: f === 0 ? '#BDBDBD' : '#3d3d3d', 'stroke-width': f === 0 ? 6 : 2 }));
+  }
+  g.afinacion_estandar.forEach((c) => {
+    svg.append(s('line', { x1: izq, x2: xTraste(trastes), y1: yCuerda(c.cuerda), y2: yCuerda(c.cuerda), stroke: '#6a6a6a', 'stroke-width': 1 + c.cuerda * 0.35 }));
+  });
+
+  const posiciones = t.mastil(notasConIntervalo, { desde: 0, hasta: trastes })
+    .filter((p) => estado.capas[p.funcion]);
+  for (const p of posiciones) {
+    const grupo = s('g', {});
+    const titulo = s('title', {}); titulo.textContent = `${p.nota} · ${p.nombre_intervalo} · cuerda ${p.cuerda}, traste ${p.traste}`;
+    grupo.append(titulo);
+    grupo.append(s('circle', { cx: xNota(p.traste), cy: yCuerda(p.cuerda), r: 16, fill: p.color.color }));
+    const txt = s('text', { x: xNota(p.traste), y: yCuerda(p.cuerda) + 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: p.color.texto });
+    txt.textContent = estado.etiqueta === 'intervalo' ? p.intervalo : p.nota;
+    grupo.append(txt);
+    svg.append(grupo);
+  }
+  svg.setAttribute('aria-label', `Mástil con ${posiciones.length} notas marcadas`);
+  return svg;
+}
+
+// ---------- Pantalla ----------
+function pintar() {
+  const app = document.getElementById('app');
+  app.replaceChildren();
+  let actual, escalaActual = null, grados = null;
+  try {
+    if (estado.modo === 'escala') {
+      escalaActual = t.escala(estado.tonica, estado.escala);
+      if (escalaActual.notas.length === 7) grados = t.armonizar(estado.tonica, estado.escala, estado.voces);
+      const elegido = grados && estado.gradoElegido != null ? grados[estado.gradoElegido] : null;
+      actual = elegido && elegido.tipo ? t.acorde(elegido.tonica, elegido.tipo) : escalaActual;
+    } else {
+      actual = t.acorde(estado.tonica, estado.acorde);
+    }
+  } catch (e) {
+    app.append(el('div', { class: 'aviso', role: 'alert' }, `No se pudo calcular: ${e.message}. Prueba con otra tónica.`));
+    return;
+  }
+
+  app.append(el('header', {},
+    el('h1', {}, 'Mástil y armonía'),
+    el('p', { class: 'subtitulo' }, 'Prueba técnica · todo se calcula a partir de los datos, sin imágenes'),
+  ));
+
+  // Controles
+  const tonicas = el('div', { class: 'fila', role: 'group', 'aria-label': 'Tónica' },
+    t.tonicas.map((n) => chip(n, estado.tonica === n, () => cambiar({ tonica: n, gradoElegido: null }))));
+  const modo = el('div', { class: 'fila', role: 'group', 'aria-label': 'Ver' },
+    chip('Escala', estado.modo === 'escala', () => cambiar({ modo: 'escala', gradoElegido: null })),
+    chip('Acorde', estado.modo === 'acorde', () => cambiar({ modo: 'acorde', gradoElegido: null })));
+  const tipos = estado.modo === 'escala'
+    ? t.tipos.escalas.map((e) => chip(e.nombre, estado.escala === e.id, () => cambiar({ escala: e.id, gradoElegido: null })))
+    : t.tipos.acordes.map((a) => chip(a.simbolo ? `${estado.tonica}${a.simbolo}` : estado.tonica, estado.acorde === a.id, () => cambiar({ acorde: a.id }), { title: a.nombre, 'aria-label': a.nombre }));
+
+  app.append(el('section', { class: 'panel controles' },
+    el('div', {}, el('h2', {}, 'Tónica'), tonicas),
+    el('div', {}, el('h2', {}, 'Ver'), modo,
+      el('div', { class: 'fila', style: 'margin-top:16px', role: 'group', 'aria-label': estado.modo === 'escala' ? 'Escala' : 'Tipo de acorde' }, tipos)),
+  ));
+
+  // Mástil
+  const capas = el('div', { class: 'fila', role: 'group', 'aria-label': 'Capas visibles' },
+    FUNCIONES.map((f) => {
+      const c = t.colores.por_funcion_de_intervalo[f];
+      const b = chip('', estado.capas[f], () => cambiar({ capas: { ...estado.capas, [f]: !estado.capas[f] } }));
+      b.classList.add('capa');
+      b.append(el('span', { class: 'punto', style: `background:${c.color}` }), c.nombre);
+      return b;
+    }),
+    el('span', { style: 'flex-grow:1' }),
+    chip('Intervalos', estado.etiqueta === 'intervalo', () => cambiar({ etiqueta: 'intervalo' })),
+    chip('Notas', estado.etiqueta === 'nota', () => cambiar({ etiqueta: 'nota' })));
+
+  const resumen = el('div', { class: 'resumen' },
+    el('span', { class: 'nombre' }, actual.nombre),
+    actual !== escalaActual && escalaActual
+      ? chip(`Volver a ${escalaActual.nombre}`, false, () => cambiar({ gradoElegido: null }))
+      : null,
+    el('span', { class: 'notas' }, actual.notas.map((n, i) => [i ? ' · ' : '', el('b', {}, n.nota), ` (${n.intervalo})`])));
+
+  app.append(el('section', { class: 'panel' }, resumen, capas,
+    el('div', { class: 'mastil-caja', style: 'margin-top:16px' }, dibujarMastil(actual.notas))));
+
+  // Armonización
+  if (grados) {
+    const familias = t.colores.por_familia_de_acorde;
+    app.append(el('section', { class: 'panel' },
+      el('div', { class: 'fila', style: 'justify-content:space-between;margin-bottom:16px' },
+        el('h2', { style: 'margin:0' }, `Acordes de ${escalaActual.nombre}`),
+        el('div', { class: 'fila', role: 'group', 'aria-label': 'Voces' },
+          chip('Tríadas', estado.voces === 3, () => cambiar({ voces: 3 })),
+          chip('Cuatriadas', estado.voces === 4, () => cambiar({ voces: 4 })))),
+      el('div', { class: 'armonia' }, grados.map((a, i) => {
+        const col = a.color || { color: '#555', texto: '#F2F2F2' };
+        return el('button', {
+          class: 'grado', type: 'button', 'aria-pressed': String(estado.gradoElegido === i),
+          'aria-label': `Grado ${ROMANOS[i]}: ${a.nombre}, notas ${a.notas.join(' ')}. Ver en el mástil`,
+          onclick: () => cambiar({ gradoElegido: estado.gradoElegido === i ? null : i }),
+        },
+        el('span', { class: 'romano' }, ROMANOS[i]),
+        el('span', { class: 'circulo', style: `background:${col.color};color:${col.texto}` }, a.nombre),
+        el('span', { class: 'sus-notas' }, a.notas.join(' ')));
+      })),
+      el('div', { class: 'leyenda' }, Object.values(familias).map((f) => el('span', {}, el('i', { style: `background:${f.color}` }), f.nombre))),
+    ));
+  }
+
+  app.append(el('p', { class: 'pie' }, 'Colores según los libros de Brian Callipari. Pulsa un acorde para verlo en el mástil.'));
+}
+
+async function iniciar() {
+  try {
+    const datos = await cargarDatos();
+    t = crearTeoria(datos);
+    t.tonicas = datos.notas.tonicas_habituales;
+    aplicarColores(datos.colores);
+    pintar();
+  } catch (e) {
+    document.getElementById('app').replaceChildren(
+      el('div', { class: 'aviso', role: 'alert' },
+        `No se pudieron cargar los datos (${e.message}). `,
+        el('button', { class: 'chip', type: 'button', onclick: () => location.reload() }, 'Reintentar')));
+  }
+}
+
+iniciar();
+
+</script>
+</body>
+</html>
