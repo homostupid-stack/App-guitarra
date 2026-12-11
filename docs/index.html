@@ -262,6 +262,7 @@ select{font:inherit;border:1px solid var(--line);background:var(--card);color:va
   <div id="donebox"></div>
   <section class="card" id="cal"></section>
   <section class="card" id="caged"></section>
+  <section class="card" id="scl"></section>
   <section class="card" id="tri"></section>
   <section class="card" id="aero"></section>
   <section class="card" id="neck"></section>
@@ -639,6 +640,48 @@ function ftHow(step){
   return `Igual que con las mayores: acorde, arpegio y pentatónica menor de ${step.key} en esta posición, hasta que vayan juntos.${step.sh==='C'||step.sh==='G'?` El libro avisa de que la forma de ${step.sh}m es incómoda y poco usada, pero conviene conocerla.`:''}`;
 }
 
+// ---------- Escalas según «Fretboard Theory» (Desi Serna): pentatónica (cap. 2), mayor (cap. 5) y menor natural (cap. 8, modo eólico) ----------
+// Mismo ritmo que el CAGED: 5 sesiones por paso. Todo en E menor / G mayor, como el libro.
+const SC_MAJ = [0,2,4,5,7,9,11], SC_MIN = [0,2,3,5,7,8,10];
+const SC_PENT_SH = ['G','E','D','C','A'];   // caja N de la pentatónica de E menor = zona de esa forma CAGED de G
+const SC_MAJ_SH  = ['E','D','C','A','G'];   // posición N de la escala mayor de G (la 1 empieza un semitono antes de la tónica)
+const SC_STEPS = [
+  ...[1,2,3,4,5].map(n=>({k:'pent', n, t:`Pentatónica de E menor · caja ${n}`, src:'cap. 2'})),
+  {k:'pentall', t:'Pentatónica: las 5 cajas unidas', src:'cap. 2, «Connecting the Patterns»'},
+  ...[1,2,3,4,5].map(n=>({k:'maj', n, t:`Escala mayor de G · posición ${n}`, src:'cap. 5'})),
+  {k:'majall', key:'G', t:'Escala mayor de G: las 5 posiciones unidas', src:'cap. 5, «Connecting the Patterns»'},
+  {k:'majall', key:'C', t:'Escala mayor en C: las 5 posiciones', src:'cap. 5, «Transposing»'},
+  ...[1,2,3,4,5].map(n=>({k:'min', n, t:`Escala menor natural de E · posición ${n}`, src:'cap. 8, «Aeolian Mode»'})),
+  {k:'minall', t:'Menor natural de E: las 5 posiciones unidas', src:'cap. 8, «Aeolian Mode»'},
+];
+function scBox(wsh, wkey, key, ivs, win){
+  const b = baseFret(wsh,wkey), [lo,hi] = win || SHAPES[wsh].win, out=[];
+  for(let s=0;s<6;s++) for(let f=Math.max(0,lo+b); f<=hi+b; f++){ const iv=(OPEN[s]+f-PC[key]+120)%12; if(ivs.includes(iv)) out.push(mkDot(s,f,key)); }
+  return out;
+}
+function scDay(p){ const i = Math.min(SC_STEPS.length-1, Math.floor(p.n/FT_DAYS)); return {i, step:SC_STEPS[i], d: p.n>=SC_STEPS.length*FT_DAYS ? null : p.n%FT_DAYS+1}; }
+const scPent = n => scBox(SC_PENT_SH[n-1], 'G', 'E', PENTM, BOX_WIN.pent[SC_PENT_SH[n-1]]);
+const scMaj = (n, key) => scBox(SC_MAJ_SH[n-1], key, key, SC_MAJ, BOX_WIN.mayor[SC_MAJ_SH[n-1]]);
+const scMin = n => scBox(SC_MAJ_SH[n-1], 'G', 'E', SC_MIN, BOX_WIN.mayor[SC_MAJ_SH[n-1]]);
+function scItems(p){
+  const {step} = scDay(p), g = (k,ivs)=>degreesLine(k,ivs);
+  if(step.k==='pent') return [{id:`sp${step.n}`, q:'min', t:`Caja ${step.n}`, s:ftSpan(scPent(step.n)), g:g('E',PENTM), dots:scPent(step.n)}];
+  if(step.k==='pentall') return [{id:'spall', q:'min', t:'Las 5 cajas, de abajo arriba', s:'E menor = G mayor', g:g('E',PENTM), multi:[1,2,3,4,5].map(n=>({label:`Caja ${n} <small>${ftSpan(scPent(n))}</small>`, q:'min', dots:scPent(n)}))}];
+  if(step.k==='maj') return [{id:`sm${step.n}`, q:'maj', t:`Posición ${step.n} · forma de ${SC_MAJ_SH[step.n-1]}`, s:ftSpan(scMaj(step.n,'G')), g:g('G',SC_MAJ), dots:scMaj(step.n,'G')}];
+  if(step.k==='majall'){ const k=step.key, order=[1,2,3,4,5].sort((a,b)=>baseFret(SC_MAJ_SH[a-1],k)-baseFret(SC_MAJ_SH[b-1],k));
+    return [{id:`small${k}`, q:'maj', t:`Las 5 posiciones en ${k}, de abajo arriba`, s:k==='C'?'empieza por la posición 3, al aire':'', g:g(k,SC_MAJ), multi:order.map(n=>({label:`Posición ${n} <small>forma de ${SC_MAJ_SH[n-1]} · ${ftSpan(scMaj(n,k))}</small>`, q:'maj', dots:scMaj(n,k)}))}]; }
+  if(step.k==='min') return [{id:`sn${step.n}`, q:'min', t:`Posición ${step.n} con E como tónica`, s:ftSpan(scMin(step.n)), g:g('E',SC_MIN), dots:scMin(step.n)}];
+  return [{id:'snall', q:'min', t:'Las 5 posiciones, de abajo arriba', s:'mismas notas que G mayor', g:g('E',SC_MIN), multi:[1,2,3,4,5].map(n=>({label:`Posición ${n} <small>${ftSpan(scMin(n))}</small>`, q:'min', dots:scMin(n)}))}];
+}
+function scHow(step){
+  if(step.k==='pent') return `Toca la caja ${step.n} de grave a agudo y vuelta, con un dedo por traste y púa alterna, una y otra vez hasta que salga sin pensar. No te fijes en los números de traste: lo que se memoriza es la forma.${step.n===1?' Truco del libro: la primera nota de la caja 1 es la tónica menor (E) y la segunda, la tónica mayor (G). Por eso esta escala sirve para E menor y para G mayor.':''}${step.n===3?' Esta caja ocupa 5 trastes en vez de 4.':''}`;
+  if(step.k==='pentall') return 'Une las 5 cajas: cada una comparte notas con la siguiente, y después de la 5 vuelve a empezar la 1 una octava más arriba. Sube hasta que se acabe el mástil y vuelve hacia abajo. Las formas y cómo se unen nunca cambian; solo cambian los trastes con la tonalidad.';
+  if(step.k==='maj') return `La escala mayor de G en la zona de la forma de ${SC_MAJ_SH[step.n-1]} del CAGED. Tócala de grave a agudo y vuelta, despacio y con púa alterna, hasta memorizarla. Cada posición abarca algo más de dos octavas y no tiene por qué empezar en la tónica${step.n===1?' (la 1 empieza en F#, justo antes de G)':''}. Suena «Do, Re, Mi, Fa, Sol, La, Si, Do».`;
+  if(step.k==='majall') return step.key==='C' ? 'Las mismas 5 posiciones, ahora en C. Empieza por la posición 3, que cae al aire, sube uniéndolas hasta que no puedas más y vuelve hacia abajo.' : 'Une las 5 posiciones de G: cada una reutiliza parte de la anterior. Sube hasta el final del mástil y vuelve hacia atrás.';
+  if(step.k==='min') return `Las mismas notas y la misma posición que G mayor, pero ahora la tónica es E, la sexta nota de la escala: empieza y termina en las E y escucha cómo suena más oscura y triste. El libro la llama modo eólico o escala menor natural.`;
+  return 'Une las 5 posiciones con E como tónica, de abajo arriba y vuelta. Son las mismas formas que en G mayor: solo cambia la nota de reposo.';
+}
+
 function planFor(d){
   const n = daysFromStart(d);
   if(n < 0) return null;
@@ -941,7 +984,7 @@ function renderHome(){
   let rutina = 'El plan empieza desde cero.';
   if(p){
     const pd = progDay(p), c = `progresión ${pd.prog.n} en ${p.key}, ${pd.one ? `zona ${pd.zone}` : 'las 5 zonas'}`;
-    rutina = `CAGED: ${ftDay(p).step.t}<br>Guitar Aerobics: ejercicio #${p.ex} · ${TECH[p.wd]}`;
+    rutina = `CAGED: ${ftDay(p).step.t}<br>Escalas: ${scDay(p).step.t}<br>Guitar Aerobics: ejercicio #${p.ex} · ${TECH[p.wd]}`;
   }
   document.getElementById('v-inicio').innerHTML = `
     <header><div><h1>Guitarra</h1><p class="sub">${(()=>{ const r=new Date(); return `${DIAS[(r.getDay()+6)%7]}, ${r.getDate()} de ${MESES[r.getMonth()]} de ${r.getFullYear()}`; })()}</p></div></header>
@@ -2057,6 +2100,16 @@ function render(){
   { const pb=document.querySelector('[data-pplay]'); if(pb) pb.onclick=e=>{ e.stopPropagation(); progPlay(pv); }; }
   { const pl=document.querySelector('[data-ploop]'); if(pl) pl.onclick=e=>{ e.stopPropagation(); PG.loop=!PG.loop; pl.classList.toggle('primary', PG.loop); }; }
   renderNeck(null); document.getElementById('neck').style.display='none'; // el mástil completo está en «Mástil»
+
+  // Escalas (Fretboard Theory)
+  { const sd = scDay(p);
+    document.getElementById('scl').innerHTML = `
+    <span class="tag">Escalas · del libro</span>
+    <h2>${sd.step.t}</h2>
+    <p class="meta">Paso ${sd.i+1} de ${SC_STEPS.length}${sd.d?` · día ${sd.d} de ${FT_DAYS}`:' · plan del libro terminado: repásalo'} · ${FT_SRC}, ${sd.step.src}</p>
+    <div class="desc"><p>${scHow(sd.step)}</p></div>
+    <p class="legend"><span><i style="background:var(--c-root)"></i>Tónica</span><span><i style="background:var(--c-3)"></i>3ª</span><span><i style="background:var(--c-5)"></i>5ª</span><span><i style="background:var(--c-t)"></i>Otras notas</span></p>
+    ${cardsHtml(scItems(p))}`; }
 
   // Aerobics
   const e = EX[p.ex];
