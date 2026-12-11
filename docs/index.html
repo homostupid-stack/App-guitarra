@@ -53,6 +53,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--d
 .dg .g{font-size:12px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
 .dg svg{width:100%;max-width:180px;height:auto;display:block;margin:4px auto}
 .prog{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;font-size:20px;margin:10px 0}
+.mnd g.playing circle{stroke:var(--ink);stroke-width:4} .mnd path.playing{stroke:var(--accent);stroke-opacity:1;stroke-width:3.5}
 .prog b.maj{color:var(--q-maj)} .prog b.min{color:var(--q-min)} .prog small{font-size:12px;color:var(--muted);margin-left:-6px} .prog span{color:var(--muted);font-size:16px}
 .diagrams .dg:has(.mini){grid-column:1/-1}
 .mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:6px}
@@ -793,7 +794,34 @@ function progItems(p){
 // base para improvisar: la progresión suena en bucle, un rasgueo por pulso y 1 compás (4 pulsos) por acorde, al tempo del metrónomo (si cambias el tempo mientras suena, cambia también)
 const PG = {timer:null, on:false, loop:true, ui:[]};
 // marca el acorde que suena: en la línea de la progresión y en su tarjeta (y la de su tríada)
+// ---------- Mandala de la progresión (idea de las mandalas de Brian Calli, «Armonía Ilustrada») ----------
+// Círculo de quintas: dentro los acordes mayores (rosa), fuera su relativo menor (azul). La tonalidad del día arriba.
+// Se iluminan los 6 acordes de la tonalidad (I, IV, V, ii, iii, vi) y las flechas siguen el orden de la progresión.
+function mandalaSvg(key, vs){
+  const K = PC[key], W = 440, C = W/2, R1 = 118, R2 = 182, NR = 19;
+  const MAJ = ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'], MIN = ['Cm','C#m','Dm','Ebm','Em','Fm','F#m','Gm','G#m','Am','Bbm','Bm'];
+  const ang = i => (i*30 - 90) * Math.PI/180;
+  const idxOf = pc => (((pc - K) * 7) % 12 + 12) % 12;              // posición en el círculo de quintas, la tónica arriba
+  const pos = (pc, q) => { const i = q==='min' ? idxOf((pc+3)%12) : idxOf(pc), r = q==='min' ? R2 : R1; return [C + r*Math.cos(ang(i)), C + r*Math.sin(ang(i))]; };
+  const inKey = new Set([0,5,7].map(x=>'maj'+(K+x)%12).concat([2,4,9].map(x=>'min'+(K+x)%12)));
+  let s = `<svg class="mnd" viewBox="0 0 ${W} ${W}" role="img" aria-label="Mandala de la progresión"><defs><marker id="mnda" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="var(--ink)"/></marker></defs>`;
+  s += `<circle cx="${C}" cy="${C}" r="${R1}" fill="none" stroke="var(--line)"/><circle cx="${C}" cy="${C}" r="${R2}" fill="none" stroke="var(--line)"/>`;
+  // los 24 acordes
+  for(let pc=0; pc<12; pc++) ['maj','min'].forEach(q=>{
+    const [x,y] = pos(pc,q), on = inKey.has(q+pc), steps = vs.map((v,j)=>v.r===pc && v.q===q ? j : -1).filter(j=>j>=0);
+    const n = steps.length ? vs[steps[0]].name : (q==='min' ? MIN[pc] : MAJ[pc]), col = q==='min' ? 'var(--q-min)' : 'var(--q-maj)';
+    s += `<g ${steps.length?`data-mi="${steps.join(' ')}"`:''} opacity="${on?1:0.28}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${NR}" fill="${steps.length?col:'var(--card)'}" stroke="${col}" stroke-width="2"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${n.length>3?11:13}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="${steps.length?'var(--dot-ink)':col}">${n}</text></g>`;
+  });
+  // flechas de la progresión: de borde a borde, un poco curvadas para que ida y vuelta no se monten
+  const pts = vs.map(v=>pos(v.r, v.q));
+  pts.forEach((a,i)=>{ const j=(i+1)%pts.length, b = pts[j], last = j===0; const dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy); if(d<1) return;
+    const ux=dx/d, uy=dy/d, ax=a[0]+ux*(NR+3), ay=a[1]+uy*(NR+3), bx=b[0]-ux*(NR+5), by=b[1]-uy*(NR+5), qx=(ax+bx)/2 - uy*14, qy=(ay+by)/2 + ux*14;
+    s += `<path data-ma="${j}" d="M${ax.toFixed(1)} ${ay.toFixed(1)} Q${qx.toFixed(1)} ${qy.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}" fill="none" stroke="var(--ink)" stroke-opacity="${last?0.4:0.85}" stroke-width="2.2" ${last?'stroke-dasharray="5 4"':''} marker-end="url(#mnda)"/>`; });
+  return s + `<text x="${C}" y="${C}" font-size="13" text-anchor="middle" dominant-baseline="central" fill="var(--muted)">Tonalidad: ${key}</text></svg>`;
+}
 function pgMark(i){
+  document.querySelectorAll('.mnd [data-mi]').forEach(g=>g.classList.toggle('playing', i>=0 && g.dataset.mi.split(' ').includes(String(i))));
+  document.querySelectorAll('.mnd [data-ma]').forEach(a=>a.classList.toggle('playing', i>=0 && a.dataset.ma===String(i)));
   document.querySelectorAll('.prog b').forEach((e,j)=>e.classList.toggle('playing', j===i));
   const v = PG.vs && i>=0 ? PG.vs[i] : null;
   document.querySelectorAll('#caged .dg[data-k]').forEach(e=>e.classList.toggle('playing', !!v && (e.dataset.k==='caged-ch'+v.deg || e.dataset.k==='caged-tr'+v.deg)));
@@ -2084,6 +2112,8 @@ function render(){
     <details data-sug ${SUG_OPEN?'open':''} style="margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:8px 12px"><summary><b>Ejercicio sugerido (opcional)</b> · progresión propuesta por Claude, no es del libro</summary>
     <h3>${head}</h3>
     <p class="prog">${pv.map(v=>`<b class="${v.q}">${v.name}</b><small>${v.deg}</small>`).join('<span>→</span>')}</p>
+    <div style="max-width:420px;margin:4px auto 8px">${mandalaSvg(p.key, pv)}</div>
+    <p class="meta" style="text-align:center">Mandala de la progresión, al estilo de Brian Calli: círculo de quintas con los mayores dentro y su relativo menor fuera. Resaltados, los 6 acordes de ${p.key}; las flechas siguen el orden de la progresión (la discontinua vuelve al principio).</p>
     <p class="meta">${how} Progresión: ${pd.prog.src}. Las formas de cada acorde las calcula la app.${LOCAL ? ` <a href="${encodeURI(CAGED_PDF)}" target="_blank">Ver lámina</a>` : ''}</p>
     <div class="tpbar">
       <div class="row"><button class="primary" data-pplay>${PG.on?'■ Parar':'▶ Escuchar la progresión'}</button><button data-ploop class="${PG.loop?'primary':''}">⟳ Bucle</button></div>
