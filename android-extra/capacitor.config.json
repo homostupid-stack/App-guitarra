@@ -2,6 +2,11 @@
   "appId": "es.guitarra.practica",
   "appName": "Práctica de guitarra",
   "webDir": "docs",
-  "server": { "androidScheme": "https" },
-  "android": { "backgroundColor": "#191919" }
+  "server": {
+    "url": "https://homostupid-stack.github.io/App-guitarra/",
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#191919"
+  }
 }

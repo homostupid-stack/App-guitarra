@@ -2289,7 +2289,7 @@ tmDraw();
 connectSync();
 // app instalada: manifiesto y trabajador sin conexión
 if(STANDALONE){
-  if('serviceWorker' in navigator && !window.Capacitor) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(()=>{}); // también dentro de la app de Android: así funciona sin conexión y se actualiza sola
   // en la app de Android, los enlaces externos (Drive) se abren en el navegador del sistema
   if(window.Capacitor) document.addEventListener('click', ev=>{ const a=ev.target.closest && ev.target.closest('a[href^="http"]'); if(a){ ev.preventDefault(); location.href=a.href; } }); }
 </script>
