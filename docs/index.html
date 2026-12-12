@@ -309,6 +309,22 @@ const AB = {pdf:null, loading:null, cache:new Map(), err:'', zoom:false,
   off:(()=>{ try{ const v=localStorage.getItem('gtr-ui:aerooff'); return v===null ? 2 : +v; }catch(e){ return 2; } })()};
 // app instalada (GitHub Pages): todo se carga de sus propios archivos para que funcione sin conexión
 const STANDALONE = /github\.io$/.test(location.hostname) || !!window.Capacitor; // GitHub Pages o app de Android
+// ampliación de las páginas de los libros (compartida): 100 %, 150 %, 200 %, 300 %, 400 %
+const BZ = [1,1.5,2,3,4]; let BZI = (()=>{ try{ return Math.min(4, +(localStorage.getItem('gtr-ui:zoom')||0)); }catch(e){ return 0; } })();
+const bzSet = d => { BZI=Math.max(0,Math.min(BZ.length-1,BZI+d)); try{ localStorage.setItem('gtr-ui:zoom',BZI); }catch(e){} };
+const bzBar = (k) => `<button data-${k}zo="-1" aria-label="Reducir" ${BZI===0?'disabled':''}>−</button><b style="min-width:52px;text-align:center">${BZ[BZI]*100} %</b><button data-${k}zo="1" aria-label="Ampliar" ${BZI===BZ.length-1?'disabled':''}>+</button><button data-${k}fs>⛶ Pantalla completa</button>`;
+// pantalla completa: las páginas ocupan toda la pantalla, con su propia barra para ampliar y cerrar
+function bookFull(box, k, rerender){
+  const ov=document.createElement('div'); ov.className='bkfull';
+  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:#111;display:flex;flex-direction:column';
+  ov.innerHTML=`<div class="row" style="padding:8px;margin:0;background:#191919">${bzBar(k+'f')}<button data-${k}fx class="primary" style="margin-left:auto">✕ Cerrar</button></div><div style="flex:1;overflow:auto"><div class="fpages" style="width:${BZ[BZI]*100}%"></div></div>`;
+  const fp=ov.querySelector('.fpages'); [...box.querySelectorAll('canvas')].forEach(c=>fp.appendChild(c));
+  document.body.appendChild(ov);
+  const close=()=>{ ov.remove(); rerender(); };
+  ov.querySelector(`[data-${k}fx]`).onclick=close;
+  ov.querySelectorAll(`[data-${k}fzo]`).forEach(b=>b.onclick=async()=>{ bzSet(+b.dataset[k+'fzo']); ov.remove(); await rerender(); const nb=document.querySelector(k==='ab'?'.abpages':'.hbpages'); if(nb) bookFull(nb,k,rerender); });
+  ov.querySelector(`[data-${k}ffs]`).style.display='none';
+}
 const PDFJS = STANDALONE ? 'lib/' : 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 function abDb(){ return new Promise((res,rej)=>{ try{ const r=indexedDB.open('gtr-libros',1); r.onupgradeneeded=()=>r.result.createObjectStore('f'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }catch(e){ rej(e); } }); }
 async function abGet(){ try{ const db=await abDb(); return await new Promise(res=>{ const q=db.transaction('f').objectStore('f').get('aero'); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }); }catch(e){ return null; } }
@@ -324,13 +340,13 @@ function abLib(){
 async function abOpen(blob){ const lib=await abLib(); const data=new Uint8Array(await blob.arrayBuffer()); AB.pdf=await lib.getDocument({data}).promise; AB.cache.clear(); }
 function abInit(){ if(!AB.loading) AB.loading=(async()=>{ const b=await abGet(); if(b){ try{ await abOpen(b); }catch(e){ AB.err='No se pudo abrir el libro guardado. Cárgalo otra vez.'; } } })(); return AB.loading; }
 async function abCanvas(i){
-  if(AB.cache.has(i)) return AB.cache.get(i);
-  const pg=await AB.pdf.getPage(i), v1=pg.getViewport({scale:1}), vp=pg.getViewport({scale:(1100*Math.min(2,window.devicePixelRatio||1))/v1.width});
+  const key=i+'@'+BZI; if(AB.cache.has(key)) return AB.cache.get(key);
+  const pg=await AB.pdf.getPage(i), v1=pg.getViewport({scale:1}), vp=pg.getViewport({scale:Math.min(4000, 1100*BZ[BZI]*Math.min(2,window.devicePixelRatio||1))/v1.width});
   const c=document.createElement('canvas'); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
   c.style.cssText='width:100%;height:auto;display:block;background:#fff;border-radius:8px;margin-top:8px';
   await pg.render({canvasContext:c.getContext('2d'), viewport:vp}).promise;
   if(AB.cache.size>=6) AB.cache.delete(AB.cache.keys().next().value);
-  AB.cache.set(i,c); return c;
+  AB.cache.set(key,c); return c;
 }
 
 // ---------- Pistas de audio guardadas en este aparato (para usar sin conexión) ----------
@@ -369,9 +385,10 @@ async function mountAeroBook(){
   }
   const first=pg+AB.off, last=Math.min(AB.pdf.numPages, first+1);
   body.innerHTML=`<p class="meta">Páginas ${pg} y ${pg+1} del libro (semana ${Math.ceil(n/7)}). El de hoy es el día ${day}: ejercicio #${n}.</p>
-    <div class="row"><button data-abzoom class="${AB.zoom?'primary':''}">${AB.zoom?'Ajustar al ancho':'Ampliar'}</button><span class="meta" style="margin:0">¿No coincide la página?</span><button data-aboff="-1" aria-label="Una página antes">◀</button><button data-aboff="1" aria-label="Una página después">▶</button></div>
-    <div style="overflow-x:auto"><div class="abpages" style="width:${AB.zoom?200:100}%"><p class="meta">Dibujando las páginas…</p></div></div>`;
-  body.querySelector('[data-abzoom]').onclick=()=>{ AB.zoom=!AB.zoom; mountAeroBook(); };
+    <div class="row">${bzBar('ab')}<span class="meta" style="margin:0">¿No coincide la página?</span><button data-aboff="-1" aria-label="Una página antes">◀</button><button data-aboff="1" aria-label="Una página después">▶</button></div>
+    <div style="overflow-x:auto"><div class="abpages" style="width:${BZ[BZI]*100}%"><p class="meta">Dibujando las páginas…</p></div></div>`;
+  body.querySelectorAll('[data-abzo]').forEach(b=>b.onclick=()=>{ bzSet(+b.dataset.abzo); mountAeroBook(); });
+  body.querySelector('[data-abfs]').onclick=()=>bookFull(body.querySelector('.abpages'),'ab',mountAeroBook);
   body.querySelectorAll('[data-aboff]').forEach(b=>b.onclick=()=>{ AB.off+=+b.dataset.aboff; try{ localStorage.setItem('gtr-ui:aerooff', AB.off); }catch(e){} mountAeroBook(); });
   const box=body.querySelector('.abpages');
   try{ const cs=[]; for(let i=Math.max(1,first); i<=last; i++) cs.push(await abCanvas(i));
@@ -801,6 +818,35 @@ const PG = {timer:null, on:false, loop:true, ui:[]};
 // ---------- Mandala de la progresión (idea de las mandalas de Brian Calli, «Armonía Ilustrada») ----------
 // Círculo de quintas: dentro los acordes mayores (rosa), fuera su relativo menor (azul). La tonalidad del día arriba.
 // Se iluminan los 6 acordes de la tonalidad (I, IV, V, ii, iii, vi) y las flechas siguen el orden de la progresión.
+// Espiral de Brian Calli: cada tonalidad es un brazo con sus 7 acordes (I ii iii IV V vi vii°) que gira hacia fuera;
+// los brazos van ordenados por quintas, con la tonalidad del día arriba. Las flechas siguen la progresión sobre su brazo.
+let MND_V = (()=>{ try{ return localStorage.getItem('gtr-ui:mndv')||'espiral'; }catch(e){ return 'espiral'; } })();
+function mandalaSpiralSvg(key, vs){
+  const K = PC[key], W = 460, C = W/2, NR = 12;
+  const MAJ = ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'], MIN = ['Cm','C#m','Dm','Ebm','Em','Fm','F#m','Gm','G#m','Am','Bbm','Bm'], DIM = ['C°','C#°','D°','D#°','E°','F°','F#°','G°','G#°','A°','A#°','B°'];
+  const DEGS = [[0,'maj'],[2,'min'],[4,'min'],[5,'maj'],[7,'maj'],[9,'min'],[11,'dim']];
+  const col = q => q==='min' ? 'var(--q-min)' : q==='dim' ? 'var(--q-dim)' : 'var(--q-maj)';
+  const P = (a,j) => { const r = 54 + j*27, t = (a*30 - 90 + j*12) * Math.PI/180; return [C + r*Math.cos(t), C + r*Math.sin(t)]; };
+  let s = `<svg class="mnd" viewBox="0 0 ${W} ${W}" role="img" aria-label="Espiral de acordes de la progresión"><defs><marker id="mnds" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="var(--ink)"/></marker></defs>`;
+  let top = '';
+  for(let a=11; a>=0; a--){ const kp = (K + a*7) % 12, on = a===0;
+    const pts = DEGS.map((d,j)=>P(a,j));
+    let arm = `<polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="var(--line)" stroke-width="${on?2:1}" opacity="${on?1:0.5}"/>`;
+    DEGS.forEach(([iv,q],j)=>{ const pc=(kp+iv)%12, [x,y]=pts[j];
+      const steps = on ? vs.map((v,n)=>v.r===pc && v.q===q ? n : -1).filter(n=>n>=0) : [];
+      const n = steps.length ? vs[steps[0]].name : (q==='min'?MIN[pc]:q==='dim'?DIM[pc]:MAJ[pc]);
+      arm += `<g ${steps.length?`data-mi="${steps.join(' ')}"`:''} opacity="${on?1:0.22}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?NR+3:NR}" fill="${steps.length?col(q):'var(--card)'}" stroke="${col(q)}" stroke-width="1.6"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${on?(n.length>3?9:11):(n.length>3?7:8.5)}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="${steps.length?'var(--dot-ink)':col(q)}">${n}</text></g>`; });
+    if(on) top = arm; else s += arm;
+  }
+  // flechas de la progresión sobre el brazo de la tonalidad
+  const pos = v => { const j = DEGS.findIndex(([iv,q])=>(K+iv)%12===v.r && q===v.q); return j<0 ? null : P(0,j); };
+  const pts = vs.map(pos);
+  pts.forEach((a,i)=>{ const j=(i+1)%pts.length, b=pts[j], last=j===0; if(!a||!b) return; const dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy); if(d<1) return;
+    const ux=dx/d, uy=dy/d, ax=a[0]+ux*17, ay=a[1]+uy*17, bx=b[0]-ux*19, by=b[1]-uy*19, bend = Math.min(60, d*0.35), qx=(ax+bx)/2 - uy*bend, qy=(ay+by)/2 + ux*bend;
+    s += `<path data-ma="${j}" d="M${ax.toFixed(1)} ${ay.toFixed(1)} Q${qx.toFixed(1)} ${qy.toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}" fill="none" stroke="var(--ink)" stroke-opacity="${last?0.4:0.85}" stroke-width="2.2" ${last?'stroke-dasharray="5 4"':''} marker-end="url(#mnds)"/>`; });
+  s += top; // el brazo de la tonalidad, encima de las flechas
+  return s + `<text x="${C}" y="${C}" font-size="12" text-anchor="middle" dominant-baseline="central" fill="var(--muted)">${key}</text></svg>`;
+}
 function mandalaSvg(key, vs){
   const K = PC[key], W = 440, C = W/2, R1 = 118, R2 = 182, NR = 19;
   const MAJ = ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'], MIN = ['Cm','C#m','Dm','Ebm','Em','Fm','F#m','Gm','G#m','Am','Bbm','Bm'];
@@ -1740,13 +1786,13 @@ async function hbPut(blob){ try{ const db=await abDb(); db.transaction('f','read
 async function hbOpen(blob){ const lib=await abLib(); HB.pdf=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise; HB.cache.clear(); }
 function hbInit(){ if(!HB.loading) HB.loading=(async()=>{ const b=await hbGet(); if(b){ try{ await hbOpen(b); }catch(e){ HB.err='No se pudo abrir el libro guardado. Cárgalo otra vez.'; } } })(); return HB.loading; }
 async function hbCanvas(i){
-  if(HB.cache.has(i)) return HB.cache.get(i);
-  const pg=await HB.pdf.getPage(i), v1=pg.getViewport({scale:1}), vp=pg.getViewport({scale:(1100*Math.min(2,window.devicePixelRatio||1))/v1.width});
+  const key=i+'@'+BZI; if(HB.cache.has(key)) return HB.cache.get(key);
+  const pg=await HB.pdf.getPage(i), v1=pg.getViewport({scale:1}), vp=pg.getViewport({scale:Math.min(4000, 1100*BZ[BZI]*Math.min(2,window.devicePixelRatio||1))/v1.width});
   const c=document.createElement('canvas'); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
   c.style.cssText='width:100%;height:auto;display:block;border-radius:8px;margin-top:8px';
   await pg.render({canvasContext:c.getContext('2d'), viewport:vp}).promise;
   if(HB.cache.size>=6) HB.cache.delete(HB.cache.keys().next().value);
-  HB.cache.set(i,c); return c;
+  HB.cache.set(key,c); return c;
 }
 async function renderArmBook(){
   const el=document.getElementById('armbook'); if(!el) return;
@@ -1772,9 +1818,10 @@ async function renderArmBook(){
       renderArmBook(); };
     return;
   }
-  body.innerHTML=`<div class="row"><button data-hbz class="${HB.zoom?'primary':''}">${HB.zoom?'Ajustar al ancho':'Ampliar'}</button><span class="meta" style="margin:0">¿No coincide la página?</span><button data-hbo="-1" aria-label="Una página antes">◀</button><button data-hbo="1" aria-label="Una página después">▶</button></div>
-    <div style="overflow-x:auto"><div class="hbpages" style="width:${HB.zoom?200:100}%"><p class="meta">Dibujando las páginas…</p></div></div>`;
-  body.querySelector('[data-hbz]').onclick=()=>{ HB.zoom=!HB.zoom; renderArmBook(); };
+  body.innerHTML=`<div class="row">${bzBar('hb')}<span class="meta" style="margin:0">¿No coincide la página?</span><button data-hbo="-1" aria-label="Una página antes">◀</button><button data-hbo="1" aria-label="Una página después">▶</button></div>
+    <div style="overflow-x:auto"><div class="hbpages" style="width:${BZ[BZI]*100}%"><p class="meta">Dibujando las páginas…</p></div></div>`;
+  body.querySelectorAll('[data-hbzo]').forEach(b=>b.onclick=()=>{ bzSet(+b.dataset.hbzo); renderArmBook(); });
+  body.querySelector('[data-hbfs]').onclick=()=>bookFull(body.querySelector('.hbpages'),'hb',renderArmBook);
   body.querySelectorAll('[data-hbo]').forEach(b=>b.onclick=()=>{ HB.off+=+b.dataset.hbo; try{ localStorage.setItem('gtr-ui:armoff', HB.off); }catch(e){} renderArmBook(); });
   const box=body.querySelector('.hbpages');
   try{ const cs=[]; for(let i=st.a+HB.off; i<=st.b+HB.off; i++) if(i>=1 && i<=HB.pdf.numPages) cs.push(await hbCanvas(i));
@@ -2169,8 +2216,9 @@ function render(){
     <details data-sug ${SUG_OPEN?'open':''} style="margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:8px 12px"><summary><b>Ejercicio sugerido (opcional)</b> · progresión propuesta por Claude, no es del libro</summary>
     <h3>${head}</h3>
     <p class="prog">${pv.map(v=>`<b class="${v.q}">${v.name}</b><small>${v.deg}</small>`).join('<span>→</span>')}</p>
-    <div style="max-width:420px;margin:4px auto 8px">${mandalaSvg(p.key, pv)}</div>
-    <p class="meta" style="text-align:center">Mandala de la progresión, al estilo de Brian Calli: círculo de quintas con los mayores dentro y su relativo menor fuera. Resaltados, los 6 acordes de ${p.key}; las flechas siguen el orden de la progresión (la discontinua vuelve al principio).</p>
+    <div class="row" style="justify-content:center"><button data-mndv="espiral" class="${MND_V==='espiral'?'primary':''}">Espiral (como Brian)</button><button data-mndv="circulo" class="${MND_V==='circulo'?'primary':''}">Círculo de quintas</button></div>
+    <div style="max-width:460px;margin:4px auto 8px">${MND_V==='espiral' ? mandalaSpiralSvg(p.key, pv) : mandalaSvg(p.key, pv)}</div>
+    <p class="meta" style="text-align:center">${MND_V==='espiral' ? `Mandala al estilo de Brian Calli («Armonía Ilustrada»): cada brazo es una tonalidad con sus 7 acordes, de I a vii°, girando hacia fuera; los brazos van por quintas y el de ${p.key} está arriba, resaltado. Un mismo acorde aparece en varios brazos: es el mismo acorde con otra función.` : `Círculo de quintas con los mayores dentro y su relativo menor fuera. Resaltados, los 6 acordes de ${p.key}.`} Las flechas siguen el orden de la progresión (la discontinua vuelve al principio).</p>
     <p class="meta">${how} Progresión: ${pd.prog.src}. Las formas de cada acorde las calcula la app.${LOCAL ? ` <a href="${encodeURI(CAGED_PDF)}" target="_blank">Ver lámina</a>` : ''}</p>
     <div class="tpbar">
       <div class="row"><button class="primary" data-pplay>${PG.on?'■ Parar':'▶ Escuchar la progresión'}</button><button data-ploop class="${PG.loop?'primary':''}">⟳ Bucle</button></div>
@@ -2182,6 +2230,7 @@ function render(){
     ${cardsHtml(items.filter(it=>!it.tri))}
     ${items.some(it=>it.tri) ? `<h3>Tríadas de cada acorde <span class="calc">calculadas por la app</span></h3><p class="meta">Debajo de cada acorde, su tríada en tres cuerdas seguidas, dentro de la misma zona. Azul = estado fundamental, verde = 1ª inversión, lila = 2ª inversión.</p>${cardsHtml(items.filter(it=>it.tri))}` : ''}</details>`;
   { const sg=document.querySelector('[data-sug]'); if(sg) sg.ontoggle=()=>{ SUG_OPEN=sg.open; }; }
+  document.querySelectorAll('[data-mndv]').forEach(b=>b.onclick=()=>{ MND_V=b.dataset.mndv; try{ localStorage.setItem('gtr-ui:mndv',MND_V); }catch(e){} render(); });
   document.querySelectorAll('[data-cfing]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); CFING = b.dataset.cfing==='1'; try{ localStorage.setItem('gtr-ui:cfing', CFING?'1':'0'); }catch(_){} render(); });
 
   { const pb=document.querySelector('[data-pplay]'); if(pb) pb.onclick=e=>{ e.stopPropagation(); progPlay(pv); }; }
