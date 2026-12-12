@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Práctica de guitarra</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#191919">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="App personal de práctica diaria de guitarra en castellano, con fondo oscuro. Se practica el sistema CAGED con progresiones, ejercicios de técnica diarios, mástil interactivo, tablaturas que suenan, metrónomo y teoría. Parecida a un cuaderno de prácticas o una app de aprender guitarra.">
 <style>
 /* Paleta de los libros de Brian Callipari */
@@ -2231,7 +2234,7 @@ tmDraw();
 { const h = location.hash.slice(1); go(['practica','mastil','ejercicios','teoria','armonia','blues'].includes(h) ? h : 'inicio'); }
 connectSync();
 // app instalada: manifiesto y trabajador sin conexión
-if(STANDALONE){ const l=document.createElement('link'); l.rel='manifest'; l.href='manifest.webmanifest'; document.head.appendChild(l);
+if(STANDALONE){
   if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 </script>
 </body>
