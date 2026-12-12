@@ -1,0 +1,7 @@
+{
+  "appId": "es.guitarra.practica",
+  "appName": "Práctica de guitarra",
+  "webDir": "docs",
+  "server": { "androidScheme": "https" },
+  "android": { "backgroundColor": "#191919" }
+}

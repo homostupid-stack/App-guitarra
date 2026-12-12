@@ -307,7 +307,7 @@ const aeroLink = pg => `<a href="${LOCAL ? encodeURI(AERO_PDF) : AERO_DRIVE}#pag
 const AB = {pdf:null, loading:null, cache:new Map(), err:'', zoom:false,
   off:(()=>{ try{ const v=localStorage.getItem('gtr-ui:aerooff'); return v===null ? 2 : +v; }catch(e){ return 2; } })()};
 // app instalada (GitHub Pages): todo se carga de sus propios archivos para que funcione sin conexión
-const STANDALONE = /github\.io$/.test(location.hostname);
+const STANDALONE = /github\.io$/.test(location.hostname) || !!window.Capacitor; // GitHub Pages o app de Android
 const PDFJS = STANDALONE ? 'lib/' : 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 function abDb(){ return new Promise((res,rej)=>{ try{ const r=indexedDB.open('gtr-libros',1); r.onupgradeneeded=()=>r.result.createObjectStore('f'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }catch(e){ rej(e); } }); }
 async function abGet(){ try{ const db=await abDb(); return await new Promise(res=>{ const q=db.transaction('f').objectStore('f').get('aero'); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }); }catch(e){ return null; } }
@@ -2235,7 +2235,9 @@ tmDraw();
 connectSync();
 // app instalada: manifiesto y trabajador sin conexión
 if(STANDALONE){
-  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+  if('serviceWorker' in navigator && !window.Capacitor) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  // en la app de Android, los enlaces externos (Drive) se abren en el navegador del sistema
+  if(window.Capacitor) document.addEventListener('click', ev=>{ const a=ev.target.closest && ev.target.closest('a[href^="http"]'); if(a){ ev.preventDefault(); location.href=a.href; } }); }
 </script>
 </body>
 </html>
