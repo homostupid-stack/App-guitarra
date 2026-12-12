@@ -236,6 +236,7 @@ select{font:inherit;border:1px solid var(--line);background:var(--card);color:va
 </section>
 <section id="v-armonia" class="view">
   <p class="back"><button data-go="inicio">‹ Inicio</button></p>
+  <section class="card" id="armbook"></section>
   <section class="card" id="arm"></section>
 </section>
 <section id="v-blues" class="view">
@@ -1727,6 +1728,59 @@ function pluck(m,t,dur,vol){const a=actx(),o=a.createOscillator(),f=a.createBiqu
 function strum(ms,t,dur,vol){ms.forEach((m,i)=>pluck(m,t+i*0.014,dur,vol||0.08));}
 const chordMidi=r=>{const out=[];let m=48+r.notes[0].pc;out.push(m);for(let j=1;j<r.notes.length;j++){m+=md(r.notes[j].pc-m)||12;out.push(m);}return out;};
 function arPlay(list){const a=actx(),step=60/metro.bpm*2;list.forEach((r,i)=>strum(chordMidi(r),a.currentTime+0.05+i*step,step*0.95));}
+// ---------- Lectura de «Armonía Ilustrada» (Brian Callipari) poco a poco ----------
+// Índice del libro (página impresa = página del PDF). Cada capítulo se parte en lecturas de 4 páginas como mucho.
+const HB_CH = [['Puesta en marcha',7,16],['Lo que busco',17,44],['Mayores y menores',45,65],['Dominantes',66,86],['Disminuidos',87,106],['Aumentados',107,121],['Puentes',122,127],['Sustituto tritonal',128,142],['Ejemplos',143,149],['Lo que encuentro',150,152]];
+const HB_STEPS = HB_CH.flatMap(([t,a,b])=>{ const o=[]; for(let p=a;p<=b;p+=4) o.push({t, a:p, b:Math.min(b,p+3)}); return o; });
+const HB = {pdf:null, loading:null, cache:new Map(), err:'', zoom:false,
+  pos:(()=>{ try{ return Math.min(HB_STEPS.length-1, +(localStorage.getItem('gtr-ui:armpos')||0)); }catch(e){ return 0; } })(),
+  off:(()=>{ try{ const v=localStorage.getItem('gtr-ui:armoff'); return v===null ? 0 : +v; }catch(e){ return 0; } })()};
+async function hbGet(){ try{ const db=await abDb(); return await new Promise(res=>{ const q=db.transaction('f').objectStore('f').get('armonia'); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }); }catch(e){ return null; } }
+async function hbPut(blob){ try{ const db=await abDb(); db.transaction('f','readwrite').objectStore('f').put(blob,'armonia'); }catch(e){} }
+async function hbOpen(blob){ const lib=await abLib(); HB.pdf=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise; HB.cache.clear(); }
+function hbInit(){ if(!HB.loading) HB.loading=(async()=>{ const b=await hbGet(); if(b){ try{ await hbOpen(b); }catch(e){ HB.err='No se pudo abrir el libro guardado. Cárgalo otra vez.'; } } })(); return HB.loading; }
+async function hbCanvas(i){
+  if(HB.cache.has(i)) return HB.cache.get(i);
+  const pg=await HB.pdf.getPage(i), v1=pg.getViewport({scale:1}), vp=pg.getViewport({scale:(1100*Math.min(2,window.devicePixelRatio||1))/v1.width});
+  const c=document.createElement('canvas'); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
+  c.style.cssText='width:100%;height:auto;display:block;border-radius:8px;margin-top:8px';
+  await pg.render({canvasContext:c.getContext('2d'), viewport:vp}).promise;
+  if(HB.cache.size>=6) HB.cache.delete(HB.cache.keys().next().value);
+  HB.cache.set(i,c); return c;
+}
+async function renderArmBook(){
+  const el=document.getElementById('armbook'); if(!el) return;
+  const st=HB_STEPS[HB.pos], ci=HB_CH.findIndex(c=>c[0]===st.t), pct=Math.round(100*HB.pos/HB_STEPS.length);
+  const save=()=>{ try{ localStorage.setItem('gtr-ui:armpos', HB.pos); }catch(e){} renderArmBook(); };
+  el.innerHTML=`<span class="tag">Armonía Ilustrada · Brian Callipari</span>
+    <h2>${st.t}</h2>
+    <p class="meta">Lectura ${HB.pos+1} de ${HB_STEPS.length} · páginas ${st.a}${st.b>st.a?`–${st.b}`:''} del libro · llevas el ${pct}% del libro</p>
+    <div class="row"><button data-hbp aria-label="Lectura anterior">◀ Anterior</button><button class="primary" data-hbn ${HB.pos>=HB_STEPS.length-1?'disabled':''}>Leído, siguiente ▶</button>
+      <select data-hbch aria-label="Ir a un capítulo">${HB_CH.map((c,i)=>`<option value="${i}"${i===ci?' selected':''}>${c[0]} (p. ${c[1]})</option>`).join('')}</select></div>
+    <div class="hbody"><p class="meta">Cargando el libro…</p></div>
+    <p class="meta">Lee despacio y, cuando el libro hable de acordes de una tonalidad, pruébalos debajo en «Los acordes de cada escala» o en la mandala de las progresiones de la práctica diaria.</p>`;
+  el.querySelector('[data-hbp]').onclick=()=>{ if(HB.pos>0){ HB.pos--; save(); } };
+  el.querySelector('[data-hbn]').onclick=()=>{ if(HB.pos<HB_STEPS.length-1){ HB.pos++; save(); el.scrollIntoView({behavior:'smooth'}); } };
+  el.querySelector('[data-hbch]').onchange=e=>{ const c=HB_CH[+e.target.value]; HB.pos=HB_STEPS.findIndex(s=>s.t===c[0]); save(); };
+  await hbInit();
+  const body=el.querySelector('.hbody'); if(!body || !body.isConnected) return;
+  if(!HB.pdf){
+    body.innerHTML=`${HB.err?`<p class="meta">${HB.err}</p>`:''}<p class="meta">Carga una vez en este aparato el PDF de «Armonía Ilustrada» (en la tablet, descárgalo antes desde Drive y elígelo en <b>Descargas</b>). Se guarda solo en este aparato.</p><p><button class="primary" data-hbpick>Cargar el PDF de Armonía Ilustrada</button><input type="file" data-hbfile style="display:none"></p>`;
+    const inp=body.querySelector('[data-hbfile]'); body.querySelector('[data-hbpick]').onclick=()=>inp.click();
+    inp.onchange=async()=>{ const f=inp.files[0]; if(!f) return; body.innerHTML='<p class="meta">Abriendo el libro…</p>';
+      try{ await hbOpen(f); HB.err=''; hbPut(f); }catch(e){ HB.err = e && e.message==='lector' ? 'No se pudo cargar el lector de PDF. Revisa la conexión.' : 'No se pudo abrir ese archivo como PDF.'; }
+      renderArmBook(); };
+    return;
+  }
+  body.innerHTML=`<div class="row"><button data-hbz class="${HB.zoom?'primary':''}">${HB.zoom?'Ajustar al ancho':'Ampliar'}</button><span class="meta" style="margin:0">¿No coincide la página?</span><button data-hbo="-1" aria-label="Una página antes">◀</button><button data-hbo="1" aria-label="Una página después">▶</button></div>
+    <div style="overflow-x:auto"><div class="hbpages" style="width:${HB.zoom?200:100}%"><p class="meta">Dibujando las páginas…</p></div></div>`;
+  body.querySelector('[data-hbz]').onclick=()=>{ HB.zoom=!HB.zoom; renderArmBook(); };
+  body.querySelectorAll('[data-hbo]').forEach(b=>b.onclick=()=>{ HB.off+=+b.dataset.hbo; try{ localStorage.setItem('gtr-ui:armoff', HB.off); }catch(e){} renderArmBook(); });
+  const box=body.querySelector('.hbpages');
+  try{ const cs=[]; for(let i=st.a+HB.off; i<=st.b+HB.off; i++) if(i>=1 && i<=HB.pdf.numPages) cs.push(await hbCanvas(i));
+    if(!box.isConnected) return; box.innerHTML=''; cs.forEach(c=>box.appendChild(c)); }
+  catch(e){ if(box.isConnected) box.innerHTML='<p class="meta">No se pudieron dibujar las páginas.</p>'; }
+}
 function renderArmonia(){
   const el=document.getElementById('arm'), H=harmonize(AR.t,AR.sc,AR.n), C=AR.cmp?harmonize(AR.t,AR.cmp,AR.n):null, tn=TONICS[AR.t][0];
   const inA=H.map(x=>x.name), inB=C?C.map(x=>x.name):[], com=inA.filter(x=>inB.includes(x));
@@ -2048,7 +2102,7 @@ function render(){
   if(view==='mastil'){ renderExplore(); return; }
   if(view==='ejercicios'){ renderExercises(); return; }
   if(view==='teoria'){ renderTeoria(); return; }
-  if(view==='armonia'){ renderArmonia(); return; }
+  if(view==='armonia'){ renderArmonia(); renderArmBook(); return; }
   if(view==='blues'){ renderBlues(); return; }
   const p0 = planFor(current), p = p0 && keyOverride ? {...p0, key:keyOverride} : p0;
   const k = dkey(current), st = store.get(k);
