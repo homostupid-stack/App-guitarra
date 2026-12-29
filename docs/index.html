@@ -500,7 +500,8 @@ body[data-view="ejercicios"] #v-ejercicios,
 body[data-view="teoria"] #v-teoria,
 body[data-view="armonia"] #v-armonia,
 body[data-view="blues"] #v-blues,
-body[data-view="oido"] #v-oido {
+body[data-view="oido"] #v-oido,
+body[data-view="circulo"] #v-circulo {
   display: block;
 }
 body:not([data-view="practica"]):not([data-view="ejercicios"]):not([data-view="blues"]):not([data-view="armonia"]):not(
@@ -1080,6 +1081,256 @@ select {
   }
 }
 
+/* ---------- ¿Qué acorde es este? (vista Mástil) ---------- */
+#chid {
+  margin-top: 16px;
+  scroll-margin-top: 12px;
+}
+.idpos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.idpos button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.idpos b {
+  min-width: 122px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.idpos .clr {
+  margin-left: auto;
+}
+.idneck {
+  display: grid;
+  grid-template-columns: 46px repeat(5, minmax(0, 1fr));
+  max-width: 560px;
+}
+.idneck button {
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.idneck .fr {
+  border-right: 1px solid var(--fret);
+  background: linear-gradient(var(--fret), var(--fret)) center / 100% var(--sw, 1px) no-repeat;
+}
+.idneck .fr:hover {
+  background-color: #2b2b2b;
+}
+.idneck .st {
+  border-right: 1px solid var(--fret);
+  color: var(--muted);
+  font-size: 17px;
+}
+.idneck.nut .st {
+  border-right: 4px solid var(--nut);
+}
+.idneck i {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dot-ink);
+}
+.idneck .st i {
+  background: var(--card);
+  border: 2px solid;
+}
+.idneck span {
+  padding-top: 6px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.idres {
+  margin-top: 16px;
+}
+.idres .nm {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 750;
+  line-height: 1.15;
+}
+.idres .g {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 14px;
+  font-weight: 700;
+}
+.idres .g small {
+  font-weight: 400;
+  font-size: 14px;
+}
+.idres .row button {
+  min-height: 44px;
+}
+.idres .alt {
+  margin-top: 14px;
+}
+.idjump {
+  min-height: 40px;
+}
+select.big {
+  min-height: 40px;
+}
+
+/* ---------- Círculo de quintas ---------- */
+.cqwrap {
+  display: grid;
+  grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+  gap: 8px 28px;
+  align-items: center;
+}
+.cq svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cq [data-cq] {
+  cursor: pointer;
+}
+.cq [data-cq]:hover path {
+  stroke: var(--muted);
+}
+.cq [data-cq]:focus {
+  outline: none;
+}
+.cq [data-cq]:focus-visible path {
+  stroke: var(--c-3);
+  stroke-width: 5;
+}
+.cqinfo {
+  margin: 4px 0;
+}
+.cqch {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 8px;
+}
+.cqch button {
+  min-height: 52px;
+  padding: 6px 4px;
+}
+.cqch b,
+.cqch small {
+  display: block;
+  line-height: 1.3;
+}
+.cqch b {
+  font-size: 17px;
+}
+.cqch small {
+  color: var(--muted);
+}
+.cqul {
+  margin: 0;
+  padding-left: 20px;
+  max-width: 72ch;
+}
+.cqul li {
+  margin: 6px 0;
+}
+@media (max-width: 760px) {
+  .cqwrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Progresiones y lectura de ritmo (vista Ejercicios) ---------- */
+.pxl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.pxl button {
+  text-align: left;
+  padding: 8px 12px;
+}
+.pxl button.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.pxl b,
+.pxl small {
+  display: block;
+}
+.pxl small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.3;
+}
+.pxbars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 16px 0 12px;
+}
+.pxbars .set {
+  cursor: default;
+}
+.pxbars .set b {
+  font-size: 22px;
+}
+.pxbars b.maj {
+  color: var(--q-maj);
+}
+.pxbars b.min {
+  color: var(--q-min);
+}
+.pxbars .playing {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.rhbar {
+  max-width: 680px;
+  margin: 14px 0 6px;
+}
+.rhbar svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.rhbar.sm {
+  max-width: 420px;
+  opacity: 0.7;
+}
+.rhn {
+  color: var(--ink);
+}
+.rhn.on {
+  color: var(--accent);
+}
+.rhopt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 6px;
+  cursor: pointer;
+}
+.rhopt input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+
 /* ---------- Inicio ---------- */
 .home-top {
   display: flex;
@@ -1280,9 +1531,10 @@ select,
 <main>
 <section id="v-inicio" class="view"></section>
 <section id="v-mastil" class="view">
-  <p class="back"><button data-go="inicio">‹ Inicio</button></p>
+  <p class="back row"><button data-go="inicio">‹ Inicio</button><button class="idjump" id="idjump">¿Qué acorde es este?</button></p>
   <section class="card" id="neck2"></section>
   <section class="card" id="chords2"></section>
+  <section class="card" id="chid" aria-label="¿Qué acorde es este?"></section>
 </section>
 <section id="v-teoria" class="view">
   <p class="back"><button data-go="inicio">‹ Inicio</button></p>
@@ -1296,6 +1548,10 @@ select,
 <section id="v-blues" class="view">
   <p class="back"><button data-go="inicio">‹ Inicio</button></p>
   <section class="card" id="blu"></section>
+</section>
+<section id="v-circulo" class="view">
+  <p class="back"><button data-go="inicio">‹ Inicio</button></p>
+  <section class="card" id="cir"></section>
 </section>
 <section id="v-oido" class="view">
   <p class="back"><button data-go="inicio">‹ Inicio</button></p>
@@ -1374,6 +1630,11 @@ select,
 //   · Temas 3 y 4
 //   · Acordes bajo el mástil (vista Mástil)
 //   · Todos los acordes: tipos y posiciones calculadas
+//   · ¿Qué acorde es este?: marcar trastes y ver el nombre del acorde
+//   · Modos y otras escalas en el mástil (vista Mástil)
+//   · Progresiones para improvisar (vista Ejercicios)
+//   · Lectura de ritmo (vista Ejercicios)
+//   · Círculo de quintas (pantalla propia)
 //   · Ejercicios por categorías
 //   · Armonía: los acordes de cada escala (añadido desde la app anterior)
 //   · Lectura de «Armonía Ilustrada» (Brian Callipari) poco a poco
@@ -2650,7 +2911,7 @@ function voicingNear(key, iv, q, T) {
     [-12, 0, 12].forEach(o => {
       const b = ((r - SHAPES[sh].root + 12) % 12) + o,
         fr = SHAPES[sh][q].map(x => (x < 0 ? -1 : x + b));
-      if (fr.some(f => f !== -1 && (f < 0 || f > NECK_FRETS))) return;
+      if (b < 0 || fr.some(f => f > NECK_FRETS)) return; // con b = -1 las cuerdas al aire pasarían por apagadas
       const pl = fr.filter(f => f >= 0),
         d = Math.abs(pMean(fr) - T) + 0.1 * (Math.max(...pl) - Math.min(...pl));
       if (!best || d < best.d) best = { d, sh, fr, r, q };
@@ -2988,6 +3249,9 @@ function pgMark(i) {
     .querySelectorAll('.mnd [data-ma]')
     .forEach(a => a.classList.toggle('playing', i >= 0 && a.dataset.ma === String(i)));
   document.querySelectorAll('.prog b').forEach((e, j) => e.classList.toggle('playing', j === i));
+  document
+    .querySelectorAll('[data-pgi]')
+    .forEach(e => e.classList.toggle('playing', i >= 0 && e.dataset.pgi.split(' ').includes(String(i))));
   const v = PG.vs && i >= 0 ? PG.vs[i] : null;
   document
     .querySelectorAll('#caged .dg[data-k]')
@@ -3012,7 +3276,7 @@ function pgStop() {
     } catch (e) {}
   });
   TP.live = [];
-  document.querySelectorAll('[data-pplay]').forEach(b => (b.textContent = '▶ Escuchar la progresión'));
+  document.querySelectorAll('[data-pplay], [data-pxplay]').forEach(b => (b.textContent = '▶ Escuchar la progresión'));
   pgMark(-1);
 }
 async function progPlay(vs) {
@@ -3025,7 +3289,7 @@ async function progPlay(vs) {
   if (metro.on) playBtn.click();
   PG.on = true;
   PG.vs = vs;
-  document.querySelectorAll('[data-pplay]').forEach(b => (b.textContent = 'Cargando…'));
+  document.querySelectorAll('[data-pplay], [data-pxplay]').forEach(b => (b.textContent = 'Cargando…'));
   const ms = vs.map(v => v.fr.map((f, i) => (f < 0 ? null : MIDI[i] + f)).filter(x => x !== null));
   await Promise.race([
     Promise.all(
@@ -3039,7 +3303,7 @@ async function progPlay(vs) {
     new Promise(r => setTimeout(r, 4000)),
   ]);
   if (!PG.on) return;
-  document.querySelectorAll('[data-pplay]').forEach(b => (b.textContent = '■ Parar'));
+  document.querySelectorAll('[data-pplay], [data-pxplay]').forEach(b => (b.textContent = '■ Parar'));
   const a = actx(),
     t0 = a.currentTime + 0.1;
   // entrada: 3 golpes de claves, uno por segundo, como en los ejercicios
@@ -3097,6 +3361,7 @@ const NECK_MODES = {
   arp: { label: 'Arpegio 1·3·5', ivs: [0, 4, 7] },
   pent: { label: 'Pentatónica', ivs: [0, 2, 4, 7, 9] },
   mayor: { label: 'Escala mayor', ivs: [0, 2, 4, 5, 7, 9, 11] },
+  esc: { label: 'Modos y menores' }, // la escala se elige aparte: renderNeckEsc
 };
 DEG[5] = '4';
 DEG[11] = '7';
@@ -3279,6 +3544,10 @@ function renderNeck(p, elId, picker) {
     el.innerHTML = '';
     return;
   }
+  if (neckMode === 'esc') {
+    renderNeckEsc(p, el, picker);
+    return;
+  }
   const m = NECK_MODES[neckMode],
     focus = p.n !== undefined ? progDay(p).zone : null;
   el.innerHTML = `
@@ -3387,6 +3656,9 @@ function go(v) {
   if (v !== 'blues' && typeof blStop === 'function') blStop();
   if (v !== 'oido' && typeof droneOff === 'function') droneOff();
   if (typeof pgStop === 'function') pgStop();
+  if (typeof rhStop === 'function') rhStop();
+  NE_GEN++;
+  CQ.gen++;
   window.scrollTo(0, 0);
   render();
 }
@@ -3436,11 +3708,11 @@ function renderHome() {
     [
       'mastil',
       'Mástil',
-      'Tríadas por grupos de cuerdas, pentatónica, escala mayor y formas CAGED en cualquier tonalidad.',
+      'Tríadas, pentatónica, escala mayor y formas CAGED y los modos en cualquier tonalidad. Marca unos trastes y te dice qué acorde es.',
       'var(--q-min)',
       '',
     ],
-    ['ejercicios', 'Ejercicios', 'Todos los ejercicios por categorías, también los avanzados.', 'var(--q-aug)', ''],
+    ['ejercicios', 'Ejercicios', 'Todos los ejercicios por categorías, progresiones para improvisar y lectura de ritmo.', 'var(--q-aug)', ''],
     [
       'teoria',
       'Teoría',
@@ -3453,6 +3725,13 @@ function renderHome() {
       'Armonía',
       'Los acordes de cada escala y modo, sus funciones, comparar dos escalas y el I-IV-V en el mástil.',
       'var(--q-dim-ink)',
+      '',
+    ],
+    [
+      'circulo',
+      'Círculo de quintas',
+      'Toca una tonalidad y mira sus acordes, su armadura, su relativa y las tonalidades vecinas.',
+      'var(--ink)',
       '',
     ],
     [
@@ -3496,6 +3775,7 @@ function renderExplore() {
       }),
   );
   renderChordCards(exploreKey);
+  renderChordId();
 }
 
 // ---------- Ejercicios que dibuja la app a partir de la teoría ----------
@@ -4253,6 +4533,18 @@ const CHORD_TYPES = [
   { k: '9', n: 'novena', ivs: [0, 2, 4, 7, 10], opt: [7], al: ['9'] },
   { k: 'maj9', n: 'novena mayor', ivs: [0, 2, 4, 7, 11], opt: [7], al: ['maj9', 'M9'] },
   { k: 'm9', n: 'menor novena', ivs: [0, 2, 3, 7, 10], opt: [7], al: ['m9', '-9'] },
+  // solo para «¿Qué acorde es este?»: no salen en el selector de «Añadir un acorde»
+  { k: '5', n: 'quinta (power chord)', ivs: [0, 7], al: ['5'] },
+  { k: 'm(add9)', n: 'menor con novena añadida', ivs: [0, 2, 3, 7], al: ['madd9'] },
+  { k: '6/9', n: 'sexta y novena', ivs: [0, 2, 4, 7, 9], opt: [7], al: ['6/9', '69'] },
+  { k: '13', n: 'trecena', ivs: [0, 2, 4, 7, 9, 10], opt: [2, 7], al: ['13'] },
+  { k: '9sus4', n: 'novena sus4', ivs: [0, 2, 5, 7, 10], opt: [7], al: ['9sus4', '11'] },
+  { k: 'm11', n: 'menor oncena', ivs: [0, 2, 3, 5, 7, 10], opt: [2, 7], al: ['m11'] },
+  { k: '7b9', n: 'séptima con novena bemol', ivs: [0, 1, 4, 7, 10], opt: [7], al: ['7b9'] },
+  { k: '7#9', n: 'séptima con novena aumentada', ivs: [0, 3, 4, 7, 10], opt: [7], al: ['7#9'] },
+  { k: '7b5', n: 'séptima quinta bemol', ivs: [0, 4, 6, 10], al: ['7b5'] },
+  { k: 'maj7#5', n: 'séptima mayor quinta aum.', ivs: [0, 4, 8, 11], al: ['maj7#5'] },
+  { k: 'maj7#11', n: 'séptima mayor con oncena aum.', ivs: [0, 4, 6, 7, 11], opt: [7], al: ['maj7#11'] },
 ];
 // busca posiciones tocables: bajo = fundamental, todas las notas del acorde, máx. 4 dedos (con cejilla), 4 trastes
 function voicings(root, type) {
@@ -4316,6 +4608,7 @@ function voicings(root, type) {
 }
 // nombre de nota dentro del acorde: b2, b3, b5 y b7 con bemol; #5 con sostenido
 function chordNote(pc, root, iv, k) {
+  if ((k === '7#9' && iv === 3) || (k === 'maj7#11' && iv === 6)) return SHARP[pc];
   if ([1, 3, 6, 10].includes(iv) || (k === '°7' && iv === 9)) return FLAT[pc];
   if (iv === 8) return SHARP[pc];
   return noteName(pc, root, iv);
@@ -4339,6 +4632,10 @@ function chordDeg(iv, k) {
   if (k === '°7' && iv === 9) return 'bb7';
   if (k === 'sus2' && iv === 2) return '2';
   if (k === 'm7b5' && iv === 6) return 'b5';
+  if (k === '13' && iv === 9) return '13';
+  if (k === 'm11' && iv === 5) return '11';
+  if (k === '7#9' && iv === 3) return '#9';
+  if (k === 'maj7#11' && iv === 6) return '#11';
   return CHORD_DEG[iv];
 }
 let chordLbl = (() => {
@@ -4542,8 +4839,8 @@ function renderChordCards(key) {
   }
   const card = (c, i) => {
     return `<div class="dg cc" data-i="${i}" data-q="${c.k === 'm' ? 'min' : c.k === '' ? 'maj' : ''}"><button class="x" data-cdel="${i}" aria-label="Quitar ${chordLabel(c.r, c.k)}">–</button>
-      <div class="t">${chordLabel(c.r, c.k)}</div>
-      <div class="s">${c.sh ? `<span class="badge" style="color:${SHAPE_COL[c.sh]};border-color:${SHAPE_COL[c.sh]}">CAGED ${c.sh}</span>` : `<span class="badge calc">calculado</span>`} ${posLabel(c.v)}</div>
+      <div class="t">${chordLabel(c.r, c.k)}${c.b ? '/' + c.b : ''}</div>
+      <div class="s">${c.sh ? `<span class="badge" style="color:${SHAPE_COL[c.sh]};border-color:${SHAPE_COL[c.sh]}">CAGED ${c.sh}</span>` : `<span class="badge calc">${c.me ? 'marcado por ti' : 'calculado'}</span>`} ${posLabel(c.v)}</div>
       ${formulaChips(c.r, c.k)}${diagram(voicingDots(c.r, c.v, c.k))}</div>`;
   };
   el.innerHTML = `<div class="chead"><span class="tag">Acordes</span><button class="ico ${chordLbl === 'n' ? 'on' : ''}" data-clbl="n" title="Ver notas" aria-label="Ver notas"><svg viewBox="0 0 14 20" width="12" height="18" aria-hidden="true"><ellipse cx="5.2" cy="15.2" rx="4.4" ry="3.2" transform="rotate(-22 5.2 15.2)" fill="currentColor"/><rect x="8.4" y="1.5" width="1.7" height="13.5" fill="currentColor"/></svg></button><button class="ico ${chordLbl === 'g' ? 'on' : ''}" data-clbl="g" title="Ver grados" aria-label="Ver grados">I·III·V</button><span class="cleg"><i style="background:var(--c-root)"></i>1<i style="background:var(--c-3)"></i>3<i style="background:var(--c-5)"></i>5<i style="background:var(--c-t)"></i>7 y tensiones</span><span class="cleg" style="margin-left:auto">Mantén pulsada una tarjeta para moverla</span></div>
@@ -4622,6 +4919,882 @@ function renderChordCards(key) {
     };
 }
 
+// ---------- ¿Qué acorde es este?: marcar trastes y ver el nombre del acorde ----------
+// Idea tomada de los identificadores de acordes para piano, llevada al mástil. Los nombres los calcula la app con las fórmulas de CHORD_TYPES.
+// v: traste por cuerda (6ª→1ª; -1 = no suena), from: primer traste a la vista, sel: qué lectura del acorde se está viendo
+const IDC = { v: [-1, -1, -1, -1, -1, -1], from: 1, sel: 0 };
+try {
+  const v = JSON.parse(localStorage.getItem('gtr-ui:idv'));
+  if (Array.isArray(v) && v.length === 6 && v.every(f => Number.isInteger(f) && f >= -1 && f <= NECK_FRETS)) {
+    IDC.v = v;
+    IDC.from = idFrom(v);
+  }
+} catch (e) {}
+const ID_INT = {
+  1: 'segunda menor',
+  2: 'segunda mayor',
+  3: 'tercera menor',
+  4: 'tercera mayor',
+  5: 'cuarta justa',
+  6: 'quinta disminuida',
+  8: 'sexta menor',
+  9: 'sexta mayor',
+  10: 'séptima menor',
+  11: 'séptima mayor',
+};
+function idFrom(v) {
+  const fr = v.filter(f => f > 0);
+  return !fr.length || Math.max(...fr) <= 5 ? 1 : Math.min(NECK_FRETS - 4, Math.min(...fr));
+}
+// todas las lecturas posibles de unas notas, de la más probable a la menos: primero con la tónica en el bajo y sin que falte nada
+function idChords(v) {
+  const on = v.map((f, s) => ({ f, s })).filter(x => x.f >= 0);
+  if (!on.length) return [];
+  const pcs = [...new Set(on.map(x => (OPEN[x.s] + x.f) % 12))];
+  const low = on.reduce((a, x) => (MIDI[x.s] + x.f < MIDI[a.s] + a.f ? x : a)),
+    bass = (OPEN[low.s] + low.f) % 12,
+    out = [];
+  pcs.forEach(rp =>
+    CHORD_TYPES.forEach((t, i) => {
+      const got = pcs.map(pc => (pc - rp + 12) % 12);
+      if (!got.every(iv => t.ivs.includes(iv))) return;
+      const miss = t.ivs.filter(iv => !got.includes(iv));
+      // en los acordes con séptima se suele dejar fuera la 5ª (el C7 abierto no la lleva)
+      const can = iv => (t.opt || []).includes(iv) || (iv === 7 && (t.ivs.includes(10) || t.ivs.includes(11)));
+      if (!miss.every(can)) return;
+      const r = C_ROOTS[rp],
+        inv = bass !== rp,
+        biv = (bass - rp + 12) % 12;
+      const cg = inv ? null : cagedVoicings(r, t.k).find(x => x.v.join() === v.join());
+      out.push({
+        r,
+        t,
+        k: t.k,
+        got: t.ivs.filter(iv => got.includes(iv)),
+        miss,
+        b: inv ? chordNote(bass, r, biv, t.k) : '',
+        bd: inv ? chordDeg(biv, t.k) : '',
+        sh: cg ? cg.sh : '',
+        score: (inv ? 10 : 0) + miss.length * 3 + i * 0.1,
+      });
+    }),
+  );
+  return out.sort((a, b) => a.score - b.score).slice(0, 5);
+}
+const idName = c => chordLabel(c.r, c.k) + (c.b ? '/' + c.b : '');
+// si no sale ningún acorde: qué sería quitando una sola cuerda
+function idNear(v) {
+  const out = [];
+  v.forEach((f, s) => {
+    if (f < 0) return;
+    const w = v.slice();
+    w[s] = -1;
+    const c = idChords(w)[0];
+    if (c && c.k !== '5') out.push({ s, c });
+  });
+  return out.sort((a, b) => a.c.score - b.c.score).slice(0, 2);
+}
+// carga las muestras de guitarra de esas notas (si tardan más de 4 s, suena el sonido sintético)
+function sndReady(ms) {
+  return Promise.race([
+    Promise.all(
+      ms.map(m =>
+        sndLoad(m).then(b => {
+          const c = SND.cache[SND.inst + '/' + m];
+          if (c) c.v = b;
+        }),
+      ),
+    ),
+    new Promise(r => setTimeout(r, 4000)),
+  ]);
+}
+async function idPlay() {
+  const ms = IDC.v.map((f, s) => (f < 0 ? null : MIDI[s] + f)).filter(m => m !== null);
+  const a = actx();
+  await sndReady(ms);
+  const t = a.currentTime + 0.05;
+  ms.forEach((m, i) => playNote(m, t + i * 0.03, 2));
+}
+function renderChordId() {
+  const el = document.getElementById('chid');
+  if (!el) return;
+  const { v, from } = IDC,
+    found = idChords(v),
+    c = found[Math.min(IDC.sel, found.length - 1)] || null;
+  const on = v.filter(f => f >= 0).length,
+    pcs = [...new Set(v.map((f, s) => (f < 0 ? -1 : (OPEN[s] + f) % 12)).filter(p => p >= 0))];
+  const dot = s => {
+    const pc = (OPEN[s] + v[s]) % 12;
+    if (!c) return { n: SHARP[pc], col: 'var(--c-t)' };
+    const iv = (pc - PC[c.r] + 12) % 12;
+    return {
+      n: chordLbl === 'g' ? chordDeg(iv, c.k) : chordNote(pc, c.r, iv, c.k),
+      col: c.k === '7#9' && iv === 3 ? 'var(--c-t)' : ivColor(iv),
+    };
+  };
+  let neck = '';
+  for (let s = 5; s >= 0; s--) {
+    const o = v[s] === 0 ? dot(s) : null;
+    neck += `<button class="st" data-ids="${s}" aria-label="${6 - s}ª cuerda: ${v[s] < 0 ? 'no suena' : v[s] === 0 ? 'al aire, ' + o.n : 'traste ' + v[s]}">${o ? `<i style="color:${o.col};border-color:${o.col}">${o.n}</i>` : v[s] < 0 ? '×' : ''}</button>`;
+    for (let f = from; f < from + 5; f++) {
+      const d = v[s] === f ? dot(s) : null;
+      neck += `<button class="fr" style="--sw:${(1 + (5 - s) * 0.4).toFixed(1)}px" data-idf="${s}:${f}" aria-pressed="${!!d}" aria-label="${6 - s}ª cuerda, traste ${f}">${d ? `<i style="background:${d.col}">${d.n}</i>` : ''}</button>`;
+    }
+  }
+  neck += '<span></span>';
+  for (let f = from; f < from + 5; f++)
+    neck += `<span>${f === from || FRET_DOTS.includes(f) ? f : ''}</span>`;
+  const out = v.some(f => f > 0 && (f < from || f >= from + 5));
+  let res;
+  if (!on)
+    res = `<p class="meta">Marca los trastes que pisas. A la izquierda, toca la × de una cuerda para que suene al aire.</p><div class="row"><button data-idex>Ver un ejemplo</button></div>`;
+  else {
+    const has = c && chordCards.some(x => x.r === c.r && x.k === c.k && x.v.join() === v.join());
+    const names = pcs.map(p => SHARP[p]);
+    if (c) {
+      const extra = [
+        c.t.n,
+        c.sh ? `forma de ${c.sh}${c.k}` : '',
+        c.b ? `con ${c.b} en el bajo (${c.bd})` : '',
+        c.miss.includes(7) ? 'sin la 5ª' : '',
+      ].filter(Boolean);
+      res = `<p class="nm">${idName(c)}</p><p class="meta">${extra.join(' · ')}</p>
+        <div class="g">${c.got.map(iv => `<span style="color:${c.k === '7#9' && iv === 3 ? 'var(--c-t)' : ivColor(iv)}">${chordDeg(iv, c.k)}<small> = ${chordNote((PC[c.r] + iv) % 12, c.r, iv, c.k)}</small></span>`).join('')}</div>`;
+    } else if (pcs.length === 1)
+      res = `<p class="nm">${names[0]}</p><p class="meta">De momento es una sola nota. Marca alguna más.</p>`;
+    else if (pcs.length === 2) {
+      const ps = v.map((f, s) => (f < 0 ? null : MIDI[s] + f)).filter(m => m !== null),
+        lo = Math.min(...ps),
+        o = pcs.find(p => p !== lo % 12);
+      res = `<p class="nm">${SHARP[lo % 12]} y ${SHARP[o]}</p><p class="meta">Dos notas: ${ID_INT[(o - lo % 12 + 12) % 12]}. Con una más ya puede ser un acorde.</p>`;
+    } else {
+      const nr = idNear(v);
+      res = `<p class="nm">Sin nombre claro</p><p class="meta">Notas: ${names.join(', ')}. No coinciden con ningún acorde de los que conoce la app.${nr.length ? ' ' + nr.map(x => `Sin la ${6 - x.s}ª cuerda sería <b>${idName(x.c)}</b>.`).join(' ') : ''}</p>`;
+    }
+    res += `<div class="row"><button class="primary" data-idplay>▶ Escuchar</button>${c ? `<button data-idadd ${has ? 'disabled' : ''}>${has ? '✓ En tus acordes' : '+ Añadir a mis acordes'}</button>` : ''}</div>`;
+    if (found.length > 1)
+      res += `<div class="alt"><p class="meta" style="margin-bottom:6px">Las mismas notas también se pueden llamar:</p><div class="row">${found.map((x, i) => (x === c ? '' : `<button data-idsel="${i}">${idName(x)}</button>`)).join('')}</div></div>`;
+  }
+  const act = document.activeElement,
+    keep = act && el.contains(act) ? [...act.attributes].find(a => a.name.startsWith('data-id')) : null;
+  el.innerHTML = `<h2>¿Qué acorde es este?</h2>
+    <p class="meta">Marca en el mástil lo que estás pisando y la app te dice el nombre. La 1ª cuerda (Mi agudo) está arriba.</p>
+    <div class="idpos"><button data-idmv="-1" aria-label="Un traste hacia la cejuela" ${from <= 1 ? 'disabled' : ''}>‹</button><b>Trastes ${from} a ${from + 4}</b><button data-idmv="1" aria-label="Un traste hacia el cuerpo" ${from >= NECK_FRETS - 4 ? 'disabled' : ''}>›</button>${on ? '<button class="clr" data-idclr>Borrar</button>' : ''}</div>
+    <div class="idneck ${from === 1 ? 'nut' : ''}">${neck}</div>
+    ${out ? '<p class="meta" style="margin-top:8px">Hay notas marcadas fuera de estos trastes. <button data-idgo>Ir a ellas</button></p>' : ''}
+    <div class="idres" aria-live="polite">${res}</div>`;
+  if (keep) {
+    const n = el.querySelector(`[${keep.name}="${keep.value}"]`);
+    if (n) n.focus({ preventScroll: true });
+  }
+  const upd = () => {
+    IDC.sel = 0;
+    try {
+      localStorage.setItem('gtr-ui:idv', JSON.stringify(IDC.v));
+    } catch (e) {}
+    renderChordId();
+  };
+  const each = (q, fn) => el.querySelectorAll(q).forEach(b => (b.onclick = () => fn(b)));
+  each('[data-idf]', b => {
+    const [s, f] = b.dataset.idf.split(':').map(Number);
+    IDC.v[s] = IDC.v[s] === f ? -1 : f;
+    upd();
+  });
+  each('[data-ids]', b => {
+    const s = +b.dataset.ids;
+    IDC.v[s] = IDC.v[s] < 0 ? 0 : -1;
+    upd();
+  });
+  each('[data-idmv]', b => {
+    IDC.from = Math.max(1, Math.min(NECK_FRETS - 4, from + +b.dataset.idmv));
+    renderChordId();
+  });
+  each('[data-idgo]', () => {
+    IDC.from = idFrom(IDC.v);
+    renderChordId();
+  });
+  each('[data-idclr]', () => {
+    IDC.v = [-1, -1, -1, -1, -1, -1];
+    upd();
+  });
+  each('[data-idex]', () => {
+    IDC.v = [-1, 3, 2, 0, 1, 0];
+    IDC.from = 1;
+    upd();
+  });
+  each('[data-idsel]', b => {
+    IDC.sel = +b.dataset.idsel;
+    renderChordId();
+  });
+  each('[data-idplay]', idPlay);
+  each('[data-idadd]', () => {
+    const x = { r: c.r, k: c.k, v: v.slice(), me: true };
+    if (c.sh) x.sh = c.sh;
+    if (c.b) x.b = c.b;
+    chordCards.push(x);
+    saveCards();
+    renderChordCards(exploreKey);
+    renderChordId();
+  });
+  document.getElementById('idjump').onclick = () =>
+    el.scrollIntoView({
+      block: 'start',
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+}
+
+// ---------- Modos y otras escalas en el mástil (vista Mástil) ----------
+// Las escalas son las de la pantalla Armonía (ESC). Cada posición lleva 3 notas por cuerda y la calcula la app.
+// sc: escala, pos: posición a la vista (-1 = todo el mástil), g: ver grados en vez de notas
+const NE = { sc: 'dor', pos: -1, g: false };
+try {
+  const v = JSON.parse(localStorage.getItem('gtr-ui:nesc'));
+  if (v && v.sc) Object.assign(NE, { sc: v.sc, g: !!v.g });
+} catch (e) {}
+// [notas que la distinguen (semitonos), con qué escala se compara, cómo suena]
+const NE_INFO = {
+  ion: [[], '', 'Es la escala mayor de siempre.'],
+  dor: [[9], 'la menor natural', 'Menor, pero más luminosa.'],
+  fri: [[1], 'la menor natural', 'Menor y tensa, con aire flamenco.'],
+  lid: [[6], 'la mayor', 'Mayor, abierta y flotante.'],
+  mix: [[10], 'la mayor', 'Mayor con sabor a blues y rock.'],
+  aeo: [[8, 10], 'la menor melódica', 'La menor de siempre, oscura.'],
+  loc: [[1, 6], 'la menor natural', 'La más inestable: casi no se usa para reposar.'],
+  arm: [[11], 'la menor natural', 'Menor con mucha tensión hacia la tónica.'],
+  mel: [[9, 11], 'la menor natural', 'Menor con el final de la escala mayor.'],
+};
+const neDeg = (iv, sc) => (iv === 6 && sc === 'lid' ? '#4' : DEGL[iv]);
+// la tónica escrita con menos alteraciones: C# frigio mejor que Db frigio
+function neTonic(pc, sc) {
+  const n = i => spell(i, ESC[sc][1]).reduce((a, x) => a + x.name.length - 1 + (x.name.includes('?') ? 9 : 0), 0);
+  return TONICS.map((t, i) => i)
+    .filter(i => md(LETPC[TONICS[i][1]] + TONICS[i][2]) === pc)
+    .sort((a, b) => n(a) - n(b))[0];
+}
+// 3 notas por cuerda seguidas, empezando en el grado i sobre la 6ª cuerda
+function nePos(pc, ivs, i) {
+  const set = ivs.map(iv => (pc + iv) % 12),
+    out = [];
+  let m = MIDI[0] + ((set[i] - OPEN[0] + 12) % 12);
+  for (let s = 0; s < 6; s++)
+    for (let k = 0; k < 3; m++)
+      if (set.includes(m % 12)) {
+        out.push({ s, f: m - MIDI[s], m });
+        k++;
+      }
+  // si alguna nota cae antes de la cejuela, la posición se toca una octava más arriba
+  return out.some(n => n.f < 0) ? out.map(n => ({ ...n, f: n.f + 12, m: n.m + 12 })) : out;
+}
+function renderNeckEsc(p, el, picker) {
+  if (!ESC[NE.sc]) NE.sc = 'dor';
+  const pc = PC[p.key],
+    [name, ivs] = ESC[NE.sc],
+    ti = neTonic(pc, NE.sc),
+    sp = spell(ti, ivs),
+    tn = TONICS[ti][0],
+    [car, cmp, how] = NE_INFO[NE.sc];
+  const nn = iv => sp[ivs.indexOf(iv)].name,
+    pos = NE.pos >= 0 ? nePos(pc, ivs, NE.pos) : null,
+    on = pos ? new Set(pos.map(n => n.s + ':' + n.f)) : null;
+  const marks = [];
+  for (let s = 0; s < 6; s++)
+    for (let f = 0; f <= NECK_FRETS; f++) {
+      const iv = (OPEN[s] + f - pc + 120) % 12;
+      if (ivs.includes(iv))
+        marks.push({
+          s,
+          f,
+          t: NE.g ? neDeg(iv, NE.sc) : nn(iv),
+          c: sclColor(iv),
+          o: !on || on.has(s + ':' + f) ? 1 : 0.13,
+        });
+    }
+  // de qué escala mayor salen las mismas notas (solo los 7 modos)
+  const mi = ['ion', 'dor', 'fri', 'lid', 'mix', 'aeo', 'loc'].indexOf(NE.sc),
+    par = mi > 0 ? sp[(7 - mi) % 7].name : '';
+  const ch = harmonize(ti, NE.sc, 4)[0].name;
+  el.innerHTML = `
+    <span class="tag">Mástil completo</span>
+    <h2>${tn} ${name.toLowerCase()}</h2>
+    ${picker || ''}
+    <div class="row modes">${neckTabs()}</div>
+    <div class="row shapes"><label class="lbl" for="neSc">Escala:</label><select id="neSc" class="big">${Object.keys(ESC)
+      .map(k => `<option value="${k}" ${k === NE.sc ? 'selected' : ''}>${ESC[k][0]}</option>`)
+      .join('')}</select>
+      <button data-neg="0" class="${NE.g ? '' : 'primary'}">Notas</button><button data-neg="1" class="${NE.g ? 'primary' : ''}">Grados</button></div>
+    <p class="meta">${how}${car.length ? ` ${car.length > 1 ? 'Las notas que la distinguen' : 'La nota que la distingue'} de ${cmp}: <b style="color:var(--ink)">${car.map(iv => `${neDeg(iv, NE.sc)} (${nn(iv)})`).join(' y ')}</b>.` : ''}${par ? ` Tiene las mismas notas que ${par} mayor, pero la tónica es ${tn}.` : ''} Pruébala sobre ${ch}.</p>
+    <p class="legend">${ivs.map(iv => `<span><i style="background:${sclColor(iv)}"></i>${neDeg(iv, NE.sc)} = ${nn(iv)}</span>`).join('')}</p>
+    <div class="row shapes"><span class="lbl">Posición:</span><button class="chip ${NE.pos < 0 ? 'on' : ''}" data-nepos="-1" aria-pressed="${NE.pos < 0}">Todo</button>${ivs.map((iv, i) => `<button class="chip ${NE.pos === i ? 'on' : ''}" data-nepos="${i}" aria-pressed="${NE.pos === i}">${i + 1}</button>`).join('')}</div>
+    <p class="meta">${pos ? `Posición ${NE.pos + 1}, trastes ${Math.min(...pos.map(n => n.f))} a ${Math.max(...pos.map(n => n.f))}: tres notas por cuerda, empezando en ${sp[NE.pos].name}. Calculada por la app.` : 'Elige una posición para verla sola: tres notas por cuerda, de la 6ª a la 1ª.'}</p>
+    <div class="neckwrap" id="neNeck">${marksSvg(marks)}</div>
+    <p class="swipe">Desliza el mástil a los lados →</p>
+    <div class="row" style="margin:10px 0 14px"><button class="primary" data-neplay>▶ Escuchar ${pos ? 'la posición' : 'la escala'}</button><button data-nearm>Ver sus acordes</button></div>`;
+  const wrap = document.getElementById('neNeck');
+  if (pos) wrap.scrollLeft = Math.max(0, Math.min(...pos.map(n => n.f)) * 50 - 40);
+  const save = () => {
+    try {
+      localStorage.setItem('gtr-ui:nesc', JSON.stringify({ sc: NE.sc, g: NE.g }));
+    } catch (e) {}
+    render();
+  };
+  const each = (q, fn) => el.querySelectorAll(q).forEach(b => (b.onclick = () => fn(b)));
+  neckTabsBind(el);
+  document.getElementById('neSc').onchange = e => {
+    NE.sc = e.target.value;
+    save();
+  };
+  each('[data-neg]', b => {
+    NE.g = b.dataset.neg === '1';
+    save();
+  });
+  each('[data-nepos]', b => {
+    NE.pos = +b.dataset.nepos;
+    render();
+  });
+  each('[data-nearm]', () => {
+    AR.t = ti;
+    AR.sc = NE.sc;
+    go('armonia');
+    document.getElementById('arm').scrollIntoView({ block: 'start' });
+  });
+  each('[data-neplay]', async () => {
+    const lo = MIDI[1] + ((pc - OPEN[1] + 12) % 12),
+      up = pos ? pos.map(n => n.m) : ivs.concat(12).map(iv => lo + iv),
+      seq = up.concat(up.slice(0, -1).reverse()),
+      a = actx(),
+      gen = ++NE_GEN;
+    tabStop();
+    await sndReady(up);
+    if (gen !== NE_GEN || view !== 'mastil') return;
+    const t = a.currentTime + 0.05;
+    seq.forEach((m, i) => playNote(m, t + i * 0.28, i === seq.length - 1 ? 1.2 : 0.27));
+  });
+}
+let NE_GEN = 0;
+const neckTabs = () =>
+  Object.entries(NECK_MODES)
+    .map(([k, v]) => `<button data-mode="${k}" class="${k === neckMode ? 'primary' : ''}">${v.label}</button>`)
+    .join('');
+const neckTabsBind = el =>
+  el.querySelectorAll('[data-mode]').forEach(
+    b =>
+      (b.onclick = () => {
+        neckMode = b.dataset.mode;
+        render();
+      }),
+  );
+
+// ---------- Progresiones para improvisar (vista Ejercicios) ----------
+// Progresiones comunes, propuestas por Claude (no son de un libro). Los acordes se buscan en la zona de una forma CAGED, como en la práctica.
+const PXD = {
+  I: [0, 'maj'], ii: [2, 'min'], iii: [4, 'min'], IV: [5, 'maj'], V: [7, 'maj'], vi: [9, 'min'], bVII: [10, 'maj'],
+};
+const PXDM = {
+  i: [0, 'min'], III: [3, 'maj'], iv: [5, 'min'], v: [7, 'min'], V: [7, 'maj'], VI: [8, 'maj'], VII: [10, 'maj'],
+};
+const PXP = {
+  maj: [
+    ['I V vi IV', 'Pop y rock de estadio'],
+    ['vi IV I V', 'La anterior empezando por el menor'],
+    ['I vi IV V', 'Baladas de los 50'],
+    ['I IV V I', 'La básica'],
+    ['I V IV I', 'Rock clásico'],
+    ['I bVII IV I', 'Rock con aire mixolidio'],
+    ['I vi ii V', 'Vuelta de jazz y soul'],
+    ['ii V I I', 'La cadencia del jazz'],
+    ['iii vi ii V', 'Por cuartas'],
+    ['I iii IV V', 'Sube poco a poco'],
+    ['I IV vi V', 'Pop'],
+    ['vi V iii IV', 'Verso de The Zephyr Song'],
+  ],
+  min: [
+    ['i VI III VII', 'Rock y pop en menor'],
+    ['i VII VI VII', 'Rock épico'],
+    ['i VII VI V', 'Cadencia andaluza'],
+    ['i iv v i', 'La básica, con v menor'],
+    ['i iv V i', 'Con V mayor: más tensión'],
+    ['i VI VII i', 'Sube hasta la tónica'],
+    ['i iv VII III', 'Por cuartas'],
+    ['i VI iv V', 'Balada en menor'],
+    ['i III VII iv', 'Oscura, sin dominante'],
+  ],
+};
+const PX = { k: 9, m: 'min', p: { maj: 0, min: 0 }, z: 'E' };
+try {
+  const v = JSON.parse(localStorage.getItem('gtr-ui:px'));
+  if (v && PXP[v.m] && v.k >= 0 && v.k < 12) Object.assign(PX, { k: v.k, m: v.m });
+} catch (e) {}
+const pxRel = pc => ALL_KEYS[(pc + 3) % 12]; // relativa mayor: da los nombres correctos en menor
+const pxKeyName = pc => (PX.m === 'min' ? noteName(pc, pxRel(pc), 0) : ALL_KEYS[pc]);
+function pxData() {
+  const min = PX.m === 'min',
+    key = pxKeyName(PX.k),
+    zs = min ? MIN_SHAPES : ORDER,
+    z = zs.includes(PX.z) ? PX.z : 'E',
+    b = baseFret(z, key),
+    T = pMean(SHAPES[z][PX.m].map(x => (x < 0 ? -1 : x + b)));
+  const keep = FT_ALLOWED;
+  FT_ALLOWED = null; // aquí se usan todas las formas, no solo las ya vistas en el libro
+  const vs = PXP[PX.m][PX.p[PX.m]][0].split(' ').map(deg => {
+    const [iv, q] = (min ? PXDM : PXD)[deg],
+      v = voicingNear(key, iv, q, T),
+      root =
+        q === 'min' ? noteName(v.r, pxRel(v.r), 0) : min ? noteName(v.r, pxRel(PX.k), 0) : iv === 10 ? FLAT[v.r] : noteName(v.r, key, 0);
+    return { ...v, deg, root, name: root + (q === 'min' ? 'm' : '') };
+  });
+  FT_ALLOWED = keep;
+  const nm = min ? pxRel(PX.k) : key;
+  const pent = (min ? ftBox(FT_MINREL[z], pxRel(PX.k), key, PENTM, T) : scaleDots(z, key, PENT)).map(d => ({
+    ...d,
+    n: noteName((OPEN[d.s] + d.f) % 12, nm, 0),
+  }));
+  return { key, min, z, zs, vs, pent };
+}
+const pxDots = v =>
+  v.fr.map((f, s) => {
+    if (f < 0) return null;
+    const pc = (OPEN[s] + f) % 12;
+    return { s, f, iv: (pc - v.r + 12) % 12, n: noteName(pc, v.q === 'min' ? pxRel(v.r) : v.root, 0) };
+  });
+const pxRn = s => s.replace(/ /g, '–').replace('b', '♭');
+function pxHtml() {
+  const d = pxData(),
+    list = PXP[PX.m],
+    seen = {};
+  d.vs.forEach((v, i) => (seen[v.name] = seen[v.name] || { v, is: [] }).is.push(i));
+  return `<h2>Progresiones para improvisar</h2>
+    <p class="meta">Elige una, ponla en bucle y toca encima con la pentatónica de abajo. Propuestas por Claude, no son de un libro.</p>
+    <div class="row modes"><button data-pxm="maj" class="${d.min ? '' : 'primary'}">Mayor</button><button data-pxm="min" class="${d.min ? 'primary' : ''}">Menor</button></div>
+    <div class="keys">${ALL_KEYS.map((_, i) => `<button data-pxk="${i}" class="${i === PX.k ? 'primary' : ''}">${pxKeyName(i)}${d.min ? 'm' : ''}</button>`).join('')}</div>
+    <div class="pxl">${list.map(([r, t], i) => `<button data-pxp="${i}" class="${i === PX.p[PX.m] ? 'on' : ''}" aria-pressed="${i === PX.p[PX.m]}"><b>${pxRn(r)}</b><small>${t}</small></button>`).join('')}</div>
+    <div class="pxbars">${d.vs.map((v, i) => `<div class="set" data-pgi="${i}"><b class="${v.q}">${v.name}</b><small>${v.deg.replace('b', '♭')}</small></div>`).join('')}</div>
+    <div class="tpbar">
+      <div class="row"><button class="primary" data-pxplay>${PG.on ? '■ Parar' : '▶ Escuchar la progresión'}</button><button data-pxloop class="${PG.loop ? 'primary' : ''}">⟳ Bucle</button></div>
+      <div class="row"><button data-tbpm="-5" aria-label="5 bpm menos">−5</button><button data-tbpm="-1" aria-label="1 bpm menos">−1</button><span class="tpt"><b class="tpbpm">${metro.bpm}</b> bpm</span><button data-tbpm="1" aria-label="1 bpm más">+1</button><button data-tbpm="5" aria-label="5 bpm más">+5</button></div>
+    </div>
+    <div class="row shapes" style="margin-top:14px"><span class="lbl">Zona del mástil, forma de:</span>${d.zs.map(z => `<button class="chip ${z === d.z ? 'on' : ''}" data-pxz="${z}" aria-pressed="${z === d.z}" style="color:${SHAPE_COL[z]};border-color:${SHAPE_COL[z]}">${z}${d.min ? 'm' : ''}</button>`).join('')}</div>
+    <div class="diagrams">${Object.values(seen)
+      .map(
+        ({ v, is }) =>
+          `<div class="dg" style="cursor:default" data-q="${v.q}" data-pgi="${is.join(' ')}"><div class="t">${v.name}</div><div class="s">forma de ${v.sh}${v.q === 'min' ? 'm' : ''} · ${fretSpan(v.fr)}</div>${diagram(pxDots(v))}</div>`,
+      )
+      .join('')}
+      <div class="dg" style="cursor:default"><div class="t">Pentatónica ${d.min ? 'menor' : 'mayor'} de ${d.key}</div><div class="s">para improvisar · ${ftSpan(d.pent)}</div>${diagram(d.pent)}</div></div>`;
+}
+function pxBind(el) {
+  const each = (q, fn) => el.querySelectorAll(q).forEach(b => (b.onclick = () => fn(b))),
+    re = () => {
+      pgStop();
+      try {
+        localStorage.setItem('gtr-ui:px', JSON.stringify({ k: PX.k, m: PX.m }));
+      } catch (e) {}
+      render();
+    };
+  each('[data-pxm]', b => {
+    PX.m = b.dataset.pxm;
+    re();
+  });
+  each('[data-pxk]', b => {
+    PX.k = +b.dataset.pxk;
+    re();
+  });
+  each('[data-pxp]', b => {
+    PX.p[PX.m] = +b.dataset.pxp;
+    re();
+  });
+  each('[data-pxz]', b => {
+    PX.z = b.dataset.pxz;
+    re();
+  });
+  each('[data-pxplay]', () => progPlay(pxData().vs));
+  each('[data-pxloop]', b => {
+    PG.loop = !PG.loop;
+    b.classList.toggle('primary', PG.loop);
+  });
+}
+
+// ---------- Lectura de ritmo (vista Ejercicios) ----------
+// Compases de 4/4 inventados por la app. Todo se mide en semicorcheas: el compás tiene 16.
+// Cada figura: [duración, 1 si es silencio]. Un grupo dura 4 (un pulso), 8 (dos) o 16 (el compás).
+const RH_LV = [
+  ['Negras y blancas', [[[4]], [[4]], [[4]], [[4, 1]], [[8]], [[16]]]],
+  ['Corcheas', [[[4]], [[2], [2]], [[2], [2]], [[8]], [[4, 1]]]],
+  ['Silencios de corchea', [[[4]], [[2], [2]], [[2, 1], [2]], [[2, 1], [2]], [[4, 1]]]],
+  ['Semicorcheas', [[[4]], [[2], [2]], [[1], [1], [1], [1]], [[2], [1], [1]], [[1], [1], [2]]]],
+  ['Síncopas y puntillo', [[[4]], [[2], [2]], [[2], [4], [2]], [[6], [2]], [[3], [1]], [[2, 1], [2]]]],
+];
+const RH = { lv: 0, snd: true, auto: true, cur: null, next: null, on: false, timer: null, ui: [], gen: 0 };
+try {
+  const v = JSON.parse(localStorage.getItem('gtr-ui:rh'));
+  if (v && RH_LV[v.lv]) Object.assign(RH, { lv: v.lv, snd: !!v.snd, auto: !!v.auto });
+} catch (e) {}
+function rhNew(prev) {
+  const cells = RH_LV[RH.lv][1],
+    len = c => c.reduce((a, n) => a + n[0], 0);
+  for (let k = 0; ; k++) {
+    const out = [];
+    let at = 0;
+    while (at < 16) {
+      // los grupos de dos pulsos empiezan en el 1 o en el 3, como se escriben normalmente
+      const ok = cells.filter(c => len(c) <= 4 || (len(c) === 8 && at % 8 === 0) || (len(c) === 16 && at === 0)),
+        c = ok[Math.floor(Math.random() * ok.length)],
+        g = at;
+      c.forEach(([d, r]) => {
+        out.push({ at, d, r: !!r, g });
+        at += d;
+      });
+    }
+    const id = out.map(n => n.d + (n.r ? 'r' : '')).join(),
+      hits = out.filter(n => !n.r).length;
+    // cada nivel tiene que enseñar lo suyo: nada de compases casi vacíos ni repetidos
+    const own = [
+      hits >= 2,
+      out.some(n => n.d === 2),
+      out.some(n => n.r && n.d === 2),
+      out.some(n => n.d === 1),
+      out.some(n => n.d === 6 || n.d === 3 || (n.d === 4 && n.at % 4)),
+    ][RH.lv];
+    if ((own && hits >= 2 && (!prev || prev.id !== id)) || k > 200) return { id, n: out };
+  }
+}
+const rhReset = () => {
+  RH.cur = rhNew();
+  RH.next = rhNew(RH.cur);
+};
+// compás dibujado: figuras, cuenta y dirección de la púa
+function rhSvg(bar, small) {
+  const U = 20,
+    X0 = 24,
+    Y = 58,
+    W = X0 + 16 * U + 6,
+    six = RH.lv >= 3,
+    x = at => X0 + at * U,
+    top = Y - 36;
+  let s = `<svg viewBox="0 0 ${W} ${small ? 78 : 136}" role="img" aria-label="Compás de 4 por 4: ${bar.n.map(n => (n.r ? 'silencio de ' : '') + { 16: 'redonda', 8: 'blanca', 6: 'negra con puntillo', 4: 'negra', 3: 'corchea con puntillo', 2: 'corchea', 1: 'semicorchea' }[n.d]).join(', ')}">`;
+  s += `<line x1="4" x2="${W - 2}" y1="${Y}" y2="${Y}" stroke="var(--line)"/><line x1="${W - 2}" x2="${W - 2}" y1="${Y - 16}" y2="${Y + 16}" stroke="var(--muted)" stroke-width="2"/>`;
+  bar.n.forEach((n, i) => {
+    const c = x(n.at);
+    s += `<g data-rhi="${i}" class="rhn">`;
+    if (n.r) {
+      if (n.d >= 4)
+        s += `<path d="M${c - 3} ${Y - 15}l7 9q-6 5 1 13q-9 -3 -5 7q-8 -7 0 -11l-6 -8q6 -4 3 -10z" fill="currentColor"/>`;
+      else
+        s += `<circle cx="${c - 3}" cy="${Y - 6}" r="2.8" fill="currentColor"/><path d="M${c - 4} ${Y - 4}q6 3 9 -4l-6 19" fill="none" stroke="currentColor" stroke-width="1.8"/>`;
+    } else {
+      s += `<ellipse cx="${c}" cy="${Y}" rx="6.6" ry="4.8" transform="rotate(-20 ${c} ${Y})" fill="${n.d >= 8 ? 'var(--card)' : 'currentColor'}" stroke="currentColor" stroke-width="2"/>`;
+      if (n.d < 16) s += `<line x1="${c + 6}" x2="${c + 6}" y1="${Y - 2}" y2="${top}" stroke="currentColor" stroke-width="1.8"/>`;
+      if (n.d === 3 || n.d === 6) s += `<circle cx="${c + 12}" cy="${Y - 3}" r="2" fill="currentColor"/>`;
+    }
+    s += '</g>';
+  });
+  // barras que unen las figuras de un mismo pulso; si van sueltas, corchete
+  const done = new Set();
+  bar.n.forEach((n, i) => {
+    if (n.r || n.d >= 4 || done.has(i)) return;
+    const b = [];
+    for (let j = i; j < bar.n.length; j++) {
+      const m = bar.n[j];
+      if (m.r || m.d >= 4 || Math.floor(m.at / 4) !== Math.floor(n.at / 4)) break;
+      b.push(m);
+      done.add(j);
+    }
+    const sx = m => x(m.at) + 6;
+    if (b.length === 1) {
+      s += `<path d="M${sx(n)} ${top}q2 9 9 13q3 5 -1 11" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+      return;
+    }
+    s += `<rect x="${sx(b[0]) - 0.9}" y="${top}" width="${sx(b[b.length - 1]) - sx(b[0]) + 1.8}" height="4.5" fill="var(--ink)"/>`;
+    b.forEach((m, j) => {
+      if (m.d !== 1) return;
+      const nx = b[j + 1],
+        pv = b[j - 1];
+      if (nx && nx.d === 1) s += `<rect x="${sx(m)}" y="${top + 8}" width="${sx(nx) - sx(m)}" height="4.5" fill="var(--ink)"/>`;
+      else if (!(pv && pv.d === 1)) s += `<rect x="${nx ? sx(m) : sx(m) - 9}" y="${top + 8}" width="9" height="4.5" fill="var(--ink)"/>`;
+    });
+  });
+  if (small) return s + '</svg>';
+  const step = six ? 1 : 2,
+    hit = new Set(bar.n.filter(n => !n.r).map(n => n.at));
+  for (let at = 0; at < 16; at += step) {
+    const lab = at % 4 === 0 ? at / 4 + 1 : at % 4 === 2 ? 'y' : '·',
+      on = hit.has(at);
+    s += `<text x="${x(at)}" y="${Y + 40}" font-size="${at % 4 ? 14 : 16}" text-anchor="middle" font-weight="${on ? 700 : 400}" fill="${on ? 'var(--ink)' : 'var(--muted)'}">${lab}</text>`;
+    if (on) {
+      const dn = six ? at % 2 === 0 : at % 4 === 0,
+        ax = x(at),
+        a = Y + (dn ? 52 : 70),
+        z = Y + (dn ? 70 : 52),
+        k = dn ? -5 : 5;
+      s += `<path d="M${ax} ${a}V${z}M${ax - 5} ${z + k}L${ax} ${z}L${ax + 5} ${z + k}" fill="none" stroke="${dn ? 'var(--c-3)' : 'var(--c-5)'}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+  }
+  return s + '</svg>';
+}
+function rhHtml() {
+  if (!RH.cur) rhReset();
+  return `<h2>Lectura de ritmo</h2>
+    <p class="meta">Tócalo con un acorde o con una cuerda apagada: suenan cuatro golpes de entrada y el compás se repite con el metrónomo. Compases inventados por la app, no son de un libro.</p>
+    <div class="row modes">${RH_LV.map(([t], i) => `<button data-rhl="${i}" class="${i === RH.lv ? 'primary' : ''}">${i + 1}. ${t}</button>`).join('')}</div>
+    <div class="rhbar" id="rhCur">${rhSvg(RH.cur)}</div>
+    <p class="legend"><span style="color:var(--c-3)">↓ Púa abajo</span><span style="color:var(--c-5)">↑ Púa arriba</span></p>
+    <div class="tpbar">
+      <div class="row"><button class="primary" data-rhplay>${RH.on ? '■ Parar' : '▶ Empezar'}</button><button data-rhnew>Otro compás</button></div>
+      <div class="row"><button data-tbpm="-5" aria-label="5 bpm menos">−5</button><button data-tbpm="-1" aria-label="1 bpm menos">−1</button><span class="tpt"><b class="tpbpm">${metro.bpm}</b> bpm</span><button data-tbpm="1" aria-label="1 bpm más">+1</button><button data-tbpm="5" aria-label="5 bpm más">+5</button></div>
+    </div>
+    <label class="rhopt"><input type="checkbox" data-rhs ${RH.snd ? 'checked' : ''}> Que suene también el ritmo. Quítalo para comprobar si lo lees sin ayuda.</label>
+    <label class="rhopt"><input type="checkbox" data-rha ${RH.auto ? 'checked' : ''}> Cambiar de compás cada 4 vueltas</label>
+    <div id="rhNext">${rhNextHtml()}</div>`;
+}
+const rhNextHtml = () =>
+  RH.auto ? `<p class="meta" style="margin:14px 0 0">Después viene:</p><div class="rhbar sm">${rhSvg(RH.next, true)}</div>` : '';
+function rhDraw() {
+  const c = document.getElementById('rhCur'),
+    n = document.getElementById('rhNext');
+  if (c) c.innerHTML = rhSvg(RH.cur);
+  if (n) n.innerHTML = rhNextHtml();
+}
+function rhStop() {
+  RH.gen++;
+  clearInterval(RH.timer);
+  RH.timer = null;
+  RH.ui.forEach(clearTimeout);
+  RH.ui = [];
+  if (RH.on) {
+    TP.live.forEach(x => {
+      try {
+        x.stop();
+      } catch (e) {}
+    });
+    TP.live = [];
+  }
+  RH.on = false;
+  document.querySelectorAll('[data-rhplay]').forEach(b => (b.textContent = '▶ Empezar'));
+  document.querySelectorAll('.rhn.on').forEach(g => g.classList.remove('on'));
+}
+async function rhPlay() {
+  if (metro.on) playBtn.click();
+  tabStop();
+  pgStop();
+  const a = actx(),
+    gen = ++RH.gen,
+    NT = 45; // La al aire
+  RH.on = true;
+  document.querySelectorAll('[data-rhplay]').forEach(b => (b.textContent = '■ Parar'));
+  await sndReady([NT]);
+  if (gen !== RH.gen) return;
+  let next = a.currentTime + 0.15,
+    u = -16, // semicorchea actual; las 16 primeras son la entrada
+    lap = 0,
+    bar = RH.cur; // lo que se está programando (va un poco por delante de lo que se ve)
+  const at = (t, fn) => RH.ui.push(setTimeout(fn, Math.max(0, (t - a.currentTime) * 1000)));
+  RH.timer = setInterval(() => {
+    while (next < a.currentTime + 0.12) {
+      const q = 60 / metro.bpm / 4;
+      if (u < 0) {
+        if (u % 4 === 0) clave(next, u === -16);
+      } else {
+        if (u === 0) {
+          if (lap === 4 && RH.auto) {
+            bar = RH.next;
+            lap = 0;
+            at(next, () => {
+              RH.cur = RH.next;
+              RH.next = rhNew(RH.cur);
+              rhDraw();
+            });
+          }
+          lap++;
+        }
+        if (u % 4 === 0) click(next, u === 0);
+        const i = bar.n.findIndex(n => n.at === u);
+        if (i >= 0) {
+          const n = bar.n[i];
+          if (!n.r && RH.snd) playNote(NT, next, n.d * q * 0.9);
+          at(next, () =>
+            document.querySelectorAll('#rhCur .rhn').forEach(g => g.classList.toggle('on', +g.dataset.rhi === i)),
+          );
+        }
+      }
+      next += q;
+      u = u === 15 ? 0 : u + 1;
+    }
+    if (RH.ui.length > 200) RH.ui = RH.ui.slice(-60);
+  }, 25);
+}
+function rhBind(el) {
+  const each = (q, fn) => el.querySelectorAll(q).forEach(b => (b.onclick = () => fn(b))),
+    save = () => {
+      try {
+        localStorage.setItem('gtr-ui:rh', JSON.stringify({ lv: RH.lv, snd: RH.snd, auto: RH.auto }));
+      } catch (e) {}
+    };
+  each('[data-rhl]', b => {
+    rhStop();
+    RH.lv = +b.dataset.rhl;
+    rhReset();
+    save();
+    render();
+  });
+  each('[data-rhplay]', () => (RH.on ? rhStop() : rhPlay()));
+  each('[data-rhnew]', () => {
+    rhStop();
+    RH.cur = RH.next;
+    RH.next = rhNew(RH.cur);
+    rhDraw();
+  });
+  el.querySelector('[data-rhs]').onchange = e => {
+    RH.snd = e.target.checked;
+    save();
+  };
+  el.querySelector('[data-rha]').onchange = e => {
+    RH.auto = e.target.checked;
+    save();
+    rhDraw();
+  };
+}
+
+// ---------- Círculo de quintas (pantalla propia) ----------
+// i: posición en el círculo (0 = C arriba, hacia la derecha por quintas); m: 'maj' o 'min'
+const CQ = { i: 0, m: 'maj', gen: 0 };
+try {
+  const v = JSON.parse(localStorage.getItem('gtr-ui:cq'));
+  if (v && v.i >= 0 && v.i < 12 && (v.m === 'maj' || v.m === 'min')) Object.assign(CQ, { i: v.i, m: v.m });
+} catch (e) {}
+const CQ_MAJ = ['C', 'G', 'D', 'A', 'E', 'B', 'Gb', 'Db', 'Ab', 'Eb', 'Bb', 'F'],
+  CQ_MIN = ['Am', 'Em', 'Bm', 'F#m', 'C#m', 'G#m', 'Ebm', 'Bbm', 'Fm', 'Cm', 'Gm', 'Dm'],
+  CQ_DIM = ['B°', 'F#°', 'C#°', 'G#°', 'D#°', 'A#°', 'F°', 'C°', 'G°', 'D°', 'A°', 'E°'],
+  CQ_SH = ['F#', 'C#', 'G#', 'D#', 'A#', 'E#'],
+  CQ_FL = ['Bb', 'Eb', 'Ab', 'Db', 'Gb', 'Cb'];
+// alteraciones de la tonalidad: hasta 5 sostenidos por la derecha y hasta 6 bemoles por la izquierda
+const cqSig = i => (i < 6 ? CQ_SH.slice(0, i) : CQ_FL.slice(0, 12 - i));
+const cqSigTxt = i => (i === 0 ? '0' : i < 6 ? i + '♯' : 12 - i + '♭');
+// los 7 acordes, con su sitio en el círculo: [anillo, posición]
+function cqChords() {
+  const H = harmonize(
+    TONICS.findIndex(t => t[0] === CQ_MAJ[CQ.i]),
+    'ion',
+    3,
+  );
+  const place = [['maj', 0], ['min', 11], ['min', 1], ['maj', 11], ['maj', 1], ['min', 0], ['dim', 0]];
+  const all = H.map((h, j) => ({ ...h, ring: place[j][0], at: (CQ.i + place[j][1]) % 12 }));
+  if (CQ.m === 'maj') return all;
+  const rn = ['i', 'ii°', 'III', 'iv', 'v', 'VI', 'VII'];
+  return [5, 6, 0, 1, 2, 3, 4].map((j, n) => ({ ...all[j], rn: rn[n] }));
+}
+function cqSvg(ch) {
+  const C = 200,
+    R = { maj: [128, 196], min: [82, 128], dim: [48, 82] },
+    COL = { maj: 'var(--q-maj)', min: 'var(--q-min)', dim: 'var(--q-dim)' },
+    P = (r, a) => {
+      const t = ((a - 90) * Math.PI) / 180;
+      return (C + r * Math.cos(t)).toFixed(1) + ' ' + (C + r * Math.sin(t)).toFixed(1);
+    };
+  let s = `<svg viewBox="0 0 400 400" role="group" aria-label="Círculo de quintas">`,
+    top = '';
+  ['maj', 'min', 'dim'].forEach(ring => {
+    const [r1, r2] = R[ring];
+    for (let i = 0; i < 12; i++) {
+      const a = i * 30 - 15,
+        b = a + 30,
+        hit = ch.find(c => c.ring === ring && c.at === i),
+        tonic = ring === CQ.m && i === CQ.i,
+        name = hit ? hit.name : { maj: CQ_MAJ, min: CQ_MIN, dim: CQ_DIM }[ring][i],
+        [tx, ty] = P((r1 + r2) / 2, i * 30)
+          .split(' ')
+          .map(Number),
+        sub = hit ? hit.rn : ring === 'maj' ? cqSigTxt(i) : '',
+        two = ring !== 'dim' && sub,
+        ink = !hit ? (ring === 'dim' ? 'var(--muted)' : 'var(--ink)') : ring === 'dim' ? '#fff' : 'var(--dot-ink)',
+        fs = { maj: 21, min: 16, dim: 13 }[ring];
+      const g = `<g ${ring === 'dim' ? '' : `data-cq="${ring}:${i}" role="button" tabindex="0" aria-pressed="${tonic}" aria-label="${name.replace(/m$/, '')} ${ring === 'maj' ? 'mayor' : 'menor'}"`}>
+        <path d="M${P(r1, a)}L${P(r2, a)}A${r2} ${r2} 0 0 1 ${P(r2, b)}L${P(r1, b)}A${r1} ${r1} 0 0 0 ${P(r1, a)}Z" fill="${hit ? COL[ring] : '#2a2a2a'}" stroke="${tonic ? 'var(--ink)' : 'var(--card)'}" stroke-width="${tonic ? 4 : 2.5}" stroke-linejoin="round"/>
+        <text x="${tx}" y="${two ? ty - 6 : ty}" font-size="${fs}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="${ink}">${name}</text>
+        ${two ? `<text x="${tx}" y="${ty + (ring === 'maj' ? 14 : 10)}" font-size="${ring === 'maj' ? 14 : 13}" font-weight="${hit ? 600 : 400}" text-anchor="middle" dominant-baseline="central" fill="${hit ? ink : 'var(--muted)'}">${sub}</text>` : ''}</g>`;
+      if (tonic) top = g;
+      else s += g;
+    }
+  });
+  const t = ch[0].name;
+  return (
+    s +
+    top +
+    `<text x="200" y="193" font-size="28" font-weight="750" text-anchor="middle" dominant-baseline="central" fill="var(--ink)">${t}</text><text x="200" y="217" font-size="14" text-anchor="middle" dominant-baseline="central" fill="var(--muted)">${CQ.m === 'maj' ? 'mayor' : 'menor'}</text></svg>`
+  );
+}
+async function cqPlay(list) {
+  const gen = ++CQ.gen,
+    ms = list.map(chordMidi),
+    a = actx();
+  await sndReady([...new Set(ms.flat())]);
+  if (gen !== CQ.gen || view !== 'circulo') return;
+  TP.live.forEach(x => {
+    try {
+      x.stop();
+    } catch (e) {}
+  });
+  const t = a.currentTime + 0.05;
+  ms.forEach((c, i) => c.forEach((m, j) => playNote(m, t + i * 0.9 + j * 0.02, i === ms.length - 1 ? 1.6 : 0.85)));
+}
+function renderCirculo() {
+  const el = document.getElementById('cir'),
+    ch = cqChords(),
+    min = CQ.m === 'min',
+    names = min ? CQ_MIN : CQ_MAJ,
+    ton = ch[0].name,
+    sig = cqSig(CQ.i),
+    full = min ? ton.slice(0, -1) + ' menor' : ton + ' mayor',
+    nb = [names[(CQ.i + 11) % 12], names[(CQ.i + 1) % 12]];
+  el.innerHTML = `<h2>Círculo de quintas</h2>
+    <p class="meta">Toca una tonalidad. Fuera están las mayores y dentro sus relativas menores. En color, los siete acordes de la que elijas: siempre quedan juntos.</p>
+    <div class="cqwrap"><div class="cq">${cqSvg(ch)}</div><div>
+    <h3>${full}</h3>
+    <p class="cqinfo"><b>Armadura:</b> ${sig.length ? `${sig.length} ${CQ.i < 6 ? 'sostenido' : 'bemol'}${sig.length > 1 ? (CQ.i < 6 ? 's' : 'es') : ''} (${sig.join(', ')})` : 'sin sostenidos ni bemoles'}</p>
+    <p class="cqinfo"><b>${min ? 'Relativa mayor' : 'Relativa menor'}:</b> ${min ? CQ_MAJ[CQ.i] : CQ_MIN[CQ.i]}, con las mismas notas</p>
+    <p class="cqinfo"><b>Vecinas:</b> ${nb.join(' y ')}; solo cambia una nota de la escala</p>
+    ${CQ.i === 6 ? `<p class="cqinfo">${min ? 'Ebm también se escribe D#m' : 'Gb también se escribe F#'}: suena igual.</p>` : ''}
+    <h3>Sus acordes</h3><div class="cqch">${ch.map((c, i) => `<button data-cqc="${i}" aria-label="Escuchar ${c.name}"><b style="color:var(--${c.ring === 'dim' ? 'q-dim-ink' : 'q-' + c.ring})">${c.name}</b><small>${c.rn}</small></button>`).join('')}</div>
+    <div class="row" style="margin-top:12px"><button class="primary" data-cqall>▶ Escuchar los siete</button><button data-cqpx>Improvisar en ${ton}</button><button data-cqneck>Ver en el mástil</button></div>
+    </div></div>
+    <h3>Para qué sirve</h3>
+    <ul class="cqul"><li>Hacia la derecha subes una quinta y se suma un sostenido. Hacia la izquierda subes una cuarta y se suma un bemol.</li>
+    <li>${min ? 'A los lados de la menor están su iv y su v' : 'A los lados de la mayor están su IV y su V'}: con esos tres ya tienes un blues o media discografía de rock.</li>
+    <li>Para cambiar de tono sin que suene brusco, ve a una vecina.</li></ul>`;
+  const pick = g => {
+    const [m, i] = g.dataset.cq.split(':');
+    Object.assign(CQ, { m, i: +i });
+    CQ.gen++;
+    try {
+      localStorage.setItem('gtr-ui:cq', JSON.stringify({ i: CQ.i, m }));
+    } catch (e) {}
+    renderCirculo();
+    el.querySelector(`[data-cq="${m}:${i}"]`).focus({ preventScroll: true });
+  };
+  el.querySelectorAll('[data-cq]').forEach(g => {
+    g.onclick = () => pick(g);
+    g.onkeydown = e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      pick(g);
+    };
+  });
+  el.querySelectorAll('[data-cqc]').forEach(b => (b.onclick = () => cqPlay([ch[+b.dataset.cqc]])));
+  el.querySelector('[data-cqall]').onclick = () => cqPlay(ch);
+  const pc = ch[0].notes[0].pc;
+  el.querySelector('[data-cqpx]').onclick = () => {
+    PX.k = pc;
+    PX.m = CQ.m;
+    exCat = 'prog';
+    exSel = null;
+    go('ejercicios');
+  };
+  el.querySelector('[data-cqneck]').onclick = () => {
+    exploreKey = ALL_KEYS[pc];
+    neckMode = min ? 'esc' : 'mayor';
+    if (min) Object.assign(NE, { sc: 'aeo', pos: -1 });
+    go('mastil');
+  };
+}
+
 // ---------- Ejercicios por categorías ----------
 let exCat = 0,
   exSel = null;
@@ -4634,7 +5807,9 @@ function exInfo(n) {
 }
 function renderExercises() {
   const el = document.getElementById('exlist');
-  const cats = `<div class="row modes">${CAT_NAME.map((t, i) => `<button data-cat="${i}" class="${exCat === i ? 'primary' : ''}">${t}</button>`).join('')}<button data-cat="mastil" class="${exCat === 'mastil' ? 'primary' : ''}">Mástil y armonía</button><button data-cat="caged" class="${exCat === 'caged' ? 'primary' : ''}">CAGED</button></div>`;
+  const cats = `<div class="row modes">${CAT_NAME.map((t, i) => `<button data-cat="${i}" class="${exCat === i ? 'primary' : ''}">${t}</button>`).join('')}<button data-cat="mastil" class="${exCat === 'mastil' ? 'primary' : ''}">Mástil y armonía</button><button data-cat="caged" class="${exCat === 'caged' ? 'primary' : ''}">CAGED</button><button data-cat="prog" class="${exCat === 'prog' ? 'primary' : ''}">Progresiones</button><button data-cat="lectura" class="${exCat === 'lectura' ? 'primary' : ''}">Lectura de ritmo</button></div>`;
+  if (PG.on && exCat !== 'prog') pgStop();
+  if (RH.on && exCat !== 'lectura') rhStop();
   let body = '';
   if (typeof exSel === 'string') {
     body = renderGen(GEN_EX.find(g => g.id === exSel));
@@ -4658,6 +5833,10 @@ function renderExercises() {
   } else if (exCat === 'mastil') {
     body = `<h2>Mástil y armonía</h2><p class="meta">Ejercicios que la app dibuja en cualquier tonalidad a partir de los temas de teoría.</p>
       <div class="exl">${GEN_EX.map(g => `<div class="exi" data-gex="${g.id}"><b>${g.t}</b><div class="s">${g.src}</div></div>`).join('')}</div>`;
+  } else if (exCat === 'prog') {
+    body = pxHtml();
+  } else if (exCat === 'lectura') {
+    body = rhHtml();
   } else if (exCat === 'caged') {
     body = `<h2>CAGED</h2><p class="meta">Elige una tonalidad para verla en el mástil con sus 5 formas, tríadas y escalas.</p>
       <div class="keys">${KEYS.map(k => `<button data-ck="${k}">${k}</button>`).join('')}</div>`;
@@ -4675,6 +5854,8 @@ function renderExercises() {
         .join('')}</div>`;
   }
   el.innerHTML = `<span class="tag">Ejercicios</span>${cats}${body}`;
+  if (!exSel && exCat === 'prog') pxBind(el);
+  if (!exSel && exCat === 'lectura') rhBind(el);
   mountAeroBook();
   mountAudio();
   el.querySelectorAll('[data-cat]').forEach(
@@ -7269,6 +8450,10 @@ function render() {
     renderBlues();
     return;
   }
+  if (view === 'circulo') {
+    renderCirculo();
+    return;
+  }
   if (view === 'oido') {
     renderOido();
     return;
@@ -7762,7 +8947,7 @@ tmDraw();
 
 {
   const h = location.hash.slice(1);
-  go(['practica', 'mastil', 'ejercicios', 'teoria', 'armonia', 'blues', 'oido'].includes(h) ? h : 'inicio');
+  go(['practica', 'mastil', 'ejercicios', 'teoria', 'armonia', 'blues', 'oido', 'circulo'].includes(h) ? h : 'inicio');
 }
 connectSync();
 // app instalada: manifiesto y trabajador sin conexión
