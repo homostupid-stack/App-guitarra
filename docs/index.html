@@ -3910,7 +3910,7 @@ function renderGen(x) {
   const tp = planFor(todayDate());
   if (!genKey) genKey = tp ? tp.key : 'C';
   const tema = TEORIA.find(t => t.id === x.tema);
-  return `<p><button data-exback>‹ Volver a Mástil y armonía</button></p>
+  return `<p><button data-exback>‹ Volver a ${x.cat == null ? 'Mástil y armonía' : CAT_NAME[x.cat]}</button></p>
     <h2>${x.t}</h2>
     <p class="meta">Fuente: ${x.src}${tema ? ` · Teoría: <a href="#" data-tlink="${tema.id}">${tema.t}</a>` : ''}</p>
     ${x.nokey ? '' : keyPicker(genKey, tp && tp.key, 'gk')}
@@ -5795,6 +5795,132 @@ function renderCirculo() {
   };
 }
 
+// ---------- 5 niveles de arpegios (vídeo de @raphabragaguitar que pasó Rubén) ----------
+// Tablatura copiada del vídeo y comprobada con su audio. Cada nota: cuerda (1 = la fina) y traste. Un compás por acorde y una redonda final.
+const ARP5_CH = [
+  ['Am7', 9, [0, 3, 7, 10]],
+  ['D7', 2, [0, 4, 7, 10]],
+  ['Gmaj7', 7, [0, 4, 7, 11]],
+  ['Cmaj7', 0, [0, 4, 7, 11]],
+  ['F#m7b5', 6, [0, 3, 6, 10]],
+  ['B7', 11, [0, 4, 7, 10]],
+  ['Em7', 4, [0, 3, 7, 10]],
+];
+const ARP5_COL = ['var(--c-root)', 'var(--c-3)', 'var(--c-5)', 'var(--c-t)'];
+const ARP5 = [
+  {
+    t: 'Desde la fundamental',
+    d: 'Cada compás es el arpegio entero de un acorde, siempre hacia arriba y empezando por su fundamental. Di el nombre del acorde en voz alta al empezar cada compás.',
+    n: [
+      '65 68 57 45 47 35 25 28',
+      '55 44 47 35 37 27 15 18',
+      '63 52 55 44 45 34 23 12',
+      '53 42 45 34 35 25 13 17',
+      '62 65 53 42 44 32 21 25',
+      '52 41 44 32 34 24 12 15',
+      '60 63 52 40 42 45 34 23',
+      '25',
+    ],
+  },
+  {
+    t: 'Enlazar con la nota más cercana',
+    d: 'Los mismos arpegios, pero uno sube y el siguiente baja. Al cambiar de acorde no saltas a la fundamental: vas a una nota cercana del acorde nuevo.',
+    n: [
+      '65 68 57 45 47 35 25 28',
+      '27 37 35 47 44 55 53 65',
+      '63 52 55 44 45 34 23 12',
+      '25 35 34 45 42 53 52 63',
+      '62 65 53 42 44 32 21 25',
+      '24 34 32 44 41 52 50 62',
+      '60 63 52 40 42 45 34 23',
+      '25',
+    ],
+  },
+  {
+    t: 'Tríadas, cuatríadas y motivos',
+    d: 'Mezcla arpegios de tres notas con los de cuatro y sube por el mástil hasta el traste 17. En el último Em7 hay dos notas de paso (F# y D#).',
+    n: [
+      '65 68 57 47 410 39 210 18',
+      '112 110 210 311 412 410 512 59',
+      '510 49 412 311 312 212 110 114',
+      '112 213 312 414 515 514 510 612',
+      '59 512 410 39 311 210 18 112',
+      '111 212 311 212 111 114 117 114',
+      '115 217 316 417 114 216 316 417',
+      '112',
+    ],
+  },
+  {
+    t: 'Aproximación cromática',
+    d: 'Entre las notas del acorde aparecen notas de fuera, en gris, que resuelven casi siempre a un semitono. Escucha cómo piden llegar a la siguiente.',
+    n: [
+      '117 112 213 314 312 414 515 512',
+      '59 512 410 412 311 210 213 211',
+      '212 312 311 314 312 412 514 510',
+      '410 39 312 212 213 112 115 112',
+      '114 217 317 314 416 414 515 617',
+      '514 413 416 314 316 216 114 117',
+      '115 111 114 111 112 212 312 311',
+      '414',
+    ],
+  },
+  {
+    t: 'Patrones melódicos',
+    d: 'El arpegio deja de ir en línea recta: salta y repite dibujos de notas. Es el que más suena a solo.',
+    n: [
+      '112 18 210 39 18 15 25 35',
+      '110 18 210 27 18 15 27 37',
+      '110 17 28 27 17 13 23 34',
+      '17 13 25 35 13 25 35 34',
+      '32 35 25 12 15 18 27 15',
+      '28 27 38 410 49 47 510 59',
+      '57',
+    ],
+  },
+];
+let arp5Lv = 0;
+try {
+  const v = +localStorage.getItem('gtr-ui:arp5');
+  if (ARP5[v]) arp5Lv = v;
+} catch (e) {}
+GOPT.arp5 = v => {
+  tabStop();
+  arp5Lv = +v;
+  try {
+    localStorage.setItem('gtr-ui:arp5', v);
+  } catch (e) {}
+};
+const arp5Groups = L =>
+  L.n.map((bar, i) => {
+    const [name, root, ivs] = ARP5_CH[Math.min(i, 6)],
+      ns = bar.split(' ');
+    return ns.map((x, j) => {
+      const s = 6 - +x[0],
+        f = +x.slice(1),
+        k = ivs.indexOf((OPEN[s] + f - root + 24) % 12);
+      return { s, f, d: ns.length === 1 ? 4 : 0.5, c: k < 0 ? 'var(--muted)' : ARP5_COL[k], ...(j ? {} : { top: name }) };
+    });
+  });
+GEN_FIG.arp5 = () => {
+  const L = ARP5[arp5Lv],
+    leg = ['Fundamental', '3ª', '5ª', '7ª'].map((t, i) => [t, ARP5_COL[i]]).concat([['Nota de paso', 'var(--muted)']]);
+  return `<div class="row modes" style="margin-top:12px">${ARP5.map((x, i) => `<button data-gopt="arp5:${i}" class="${i === arp5Lv ? 'primary' : ''}" aria-pressed="${i === arp5Lv}">Nivel ${i + 1}</button>`).join('')}</div>
+    <h3>Nivel ${arp5Lv + 1} · ${L.t}</h3>
+    <p class="meta">${L.d}</p>
+    <div class="tleg">${leg.map(([t, c]) => `<span class="tl"><i style="background:${c}"></i>${t}</span>`).join('')}</div>
+    ${tabPlayable(arp5Groups(L), 16, 0.5, { nameKey: 'G' })}
+    ${arp5Lv === 3 ? '<p class="meta">La última nota (Mi) suena en el vídeo pero no sale en su tablatura: el traste lo ha elegido Claude.</p>' : ''}
+    ${tlBox('arp5-' + (arp5Lv + 1), 'te sale este nivel')}`;
+};
+GEN_EX.push({
+  id: 'arp5',
+  cat: 3,
+  nokey: true,
+  t: '5 niveles de arpegios',
+  src: 'vídeo de @raphabragaguitar (TikTok)',
+  d: 'La misma vuelta de acordes en Mi menor, tocada de cinco maneras cada vez más melódicas: <b>Am7 – D7 – Gmaj7 – Cmaj7 – F#m7b5 – B7 – Em7</b>. Todo son corcheas. En el vídeo va a unos 148 bpm: empieza a 60 y no pases de nivel hasta que salga limpio.',
+});
+
 // ---------- Ejercicios por categorías ----------
 let exCat = 0,
   exSel = null;
@@ -5832,7 +5958,7 @@ function renderExercises() {
         )}</div>${tlBox('ex-' + x.n, 'te sale este ejercicio')}${extraTab(aeroTabHtml(x.wd, KEYS[(x.week - 1) % 12]))}`;
   } else if (exCat === 'mastil') {
     body = `<h2>Mástil y armonía</h2><p class="meta">Ejercicios que la app dibuja en cualquier tonalidad a partir de los temas de teoría.</p>
-      <div class="exl">${GEN_EX.map(g => `<div class="exi" data-gex="${g.id}"><b>${g.t}</b><div class="s">${g.src}</div></div>`).join('')}</div>`;
+      <div class="exl">${GEN_EX.filter(g => g.cat == null).map(g => `<div class="exi" data-gex="${g.id}"><b>${g.t}</b><div class="s">${g.src}</div></div>`).join('')}</div>`;
   } else if (exCat === 'prog') {
     body = pxHtml();
   } else if (exCat === 'lectura') {
@@ -5843,7 +5969,8 @@ function renderExercises() {
   } else {
     const list = [];
     for (let n = exCat + 1; n <= 365; n += 7) list.push(exInfo(n));
-    body = `<h2>${TECH[exCat]}</h2><p class="meta">${list.length} ejercicios de Guitar Aerobics; cuanto más alta la semana, más avanzado.</p>
+    const own = GEN_EX.filter(g => g.cat === exCat);
+    body = `${own.length ? `<h2>De vídeos</h2><div class="exl" style="margin-bottom:22px">${own.map(g => `<div class="exi" data-gex="${g.id}"><b>${g.t}</b><div class="s">${g.src}</div></div>`).join('')}</div>` : ''}<h2>${TECH[exCat]}</h2><p class="meta">${list.length} ejercicios de Guitar Aerobics; cuanto más alta la semana, más avanzado.</p>
       <div class="exl">${list
         .map(x => {
           const done = Object.values(store.get('ex-' + x.n)).filter(Boolean).length;
